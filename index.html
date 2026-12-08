@@ -3,749 +3,651 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Banekalender Andebu Fotball</title>
+<title>Økter og øvelser – Andebu Fotball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --navy:#0f172a; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --line2:#f1f5f9;
-    --bg:#ffffff; --closed:#eef1f6;
-    --tren:#1d4ed8; --tren-bg:#dbeafe; --kamp:#dc2626; --kamp-bg:#fee2e2;
-    --now:#ef4444; --slot:40px; --timew:64px; --colw:150px;
+    --rod:#c8102e; --rod-mork:#9b0c23; --rod-lys:#fde8eb;
+    --bla:#0b3d91; --bla-mork:#082a66; --bla-lys:#e6eefb;
+    --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --bg:#f7f8fa;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:transparent;font-family:Poppins,system-ui,sans-serif;color:var(--ink)}
-  .kort{background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);overflow:hidden;display:flex;flex-direction:column;height:100vh;max-height:100vh}
-  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
-  .tittel{display:flex;align-items:center;gap:12px}
-  .ikon{width:40px;height:40px;border-radius:10px;background:var(--navy);display:grid;place-items:center;color:#fff}
-  .tittel h1{font-size:18px;margin:0;font-weight:600}
-  .tittel div div{font-size:13px;color:var(--muted)}
-  .kontroller{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .gruppe{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-  button,select{font:inherit;font-size:14px;color:var(--ink)}
-  .gruppe button{border:0;background:#fff;padding:8px 12px;cursor:pointer}
-  .gruppe button:disabled{opacity:.35;cursor:default}
-  .dato{min-width:170px;text-align:center;font-weight:600;padding:8px 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);font-size:14px}
-  .knapp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500}
-  .bytt button{padding:8px 14px;font-weight:500;color:var(--muted)}
-  .bytt button.aktiv{background:var(--navy);color:#fff}
-  select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;max-width:200px}
-  .melding{padding:10px 20px;font-size:13px;background:#fffbeb;color:#92400e;border-bottom:1px solid #fde68a;display:none}
-  .rutenett-wrap{flex:1;overflow:auto;position:relative}
-  .rutenett{display:grid;position:relative;min-width:100%}
-  .hode{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 0 var(--line)}
-  .hcelle{position:sticky;top:0;z-index:5;background:#fff;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:500;text-align:center;padding:9px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hcelle.anlegg{font-weight:600;background:#f8fafc}
-  .hcelle.rad2{top:40px}
-  .hcelle.dobbel{height:80px}
-  .hcelle.idag{color:var(--now)}
-  .hcelle small{display:block;white-space:nowrap;color:var(--muted);font-weight:400;font-size:12px}
-  .tidhode{position:sticky;left:0;top:0;z-index:6;height:80px;background:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);display:grid;place-items:center;border-bottom:1px solid var(--line)}
-  .tidkol{position:sticky;left:0;z-index:4;background:#fff}
-  .tid{height:var(--slot);font-size:12px;color:#94a3b8;text-align:right;padding-right:10px;transform:translateY(-8px)}
-  .tid.hel{color:var(--ink);font-weight:600}
-  .kol{position:relative;border-left:1px solid var(--line)}
-  .kol .linje{height:var(--slot);border-bottom:1px solid var(--line2)}
-  .kol .linje.hel{border-bottom-color:var(--line)}
-  .okt{position:absolute;border-radius:8px;padding:4px 7px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;background:var(--tren-bg);border-left:4px solid var(--tren);color:#0b2a6f;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-  .okt:hover{z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-  .okt.kamp{background:var(--kamp-bg);border-left-color:var(--kamp);color:#7f1d1d}
-  .okt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .okt span{display:block;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .okt .merke{display:inline-block;background:var(--kamp);color:#fff;border-radius:4px;font-size:10px;font-weight:700;padding:0 4px;margin-left:4px;vertical-align:1px}
-  .naa{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:3;pointer-events:none}
-  .naa-merke{position:absolute;left:4px;transform:translateY(-50%);background:var(--now);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;z-index:7}
-  .uke{display:grid;grid-template-columns:repeat(7,minmax(160px,1fr));min-height:100%}
-  .ukedag{border-left:1px solid var(--line);display:flex;flex-direction:column}
-  .ukedag:first-child{border-left:0}
-  .ukedag.idag{background:#fff7f7}
-  .ukehode{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);text-align:center;font-weight:600;font-size:14px;padding:10px 6px}
-  .ukedag.idag .ukehode{color:var(--now);background:#fff7f7}
-  .ukehode small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-  .ukeliste{padding:8px;display:flex;flex-direction:column;gap:6px}
-  .ukekort{background:var(--tren-bg);border-left:4px solid var(--tren);border-radius:8px;padding:6px 8px;cursor:pointer;color:#0b2a6f}
-  .ukekort.kamp{background:var(--kamp-bg);border-left-color:var(--kamp);color:#7f1d1d}
-  .ukekort.ferdig{opacity:.45}
-  .ukekort:hover{box-shadow:0 4px 12px rgba(0,0,0,.12)}
-  .ukekort .kl{font-size:12px;font-weight:600}
-  .ukekort .lag{font-size:13px;font-weight:600;line-height:1.25;margin:1px 0}
-  .ukekort .sted{font-size:12px;opacity:.8}
-  .ukekort .merke,.okt .merke{display:inline-block;background:var(--kamp);color:#fff;border-radius:4px;font-size:10px;font-weight:700;padding:0 4px;margin-left:6px;vertical-align:1px}
-  .ingen{font-size:12px;color:#94a3b8;text-align:center;padding:12px 0}
-  @media (max-width:700px){ .uke{grid-template-columns:1fr} .ukedag{border-left:0;border-bottom:1px solid var(--line)} .ukehode{text-align:left;padding:10px 14px} .ukehode small{display:inline;margin-left:8px} }
-  :root{--klubb:#7c3aed;--klubb-bg:#ede9fe;--egen:#0d9488;--egen-bg:#ccfbf1;--stengt:#64748b;--stengt-bg:#e2e8f0}
-  .okt.klubb,.ukekort.klubb{background:var(--klubb-bg);border-left-color:var(--klubb);color:#4c1d95}
-  .okt.egen,.ukekort.egen{background:var(--egen-bg);border-left-color:var(--egen);color:#134e4a}
-  .okt.stengt,.ukekort.stengt{background:repeating-linear-gradient(45deg,#e2e8f0,#e2e8f0 6px,#f1f5f9 6px,#f1f5f9 12px);border-left-color:var(--stengt);color:#334155}
-  .merke.graa{background:var(--stengt)!important}
-  .hcelle.klubb{color:var(--klubb)}
-  .kol.klubbkol{background:#fbfaff}
-  .kol.ledig{cursor:cell}
-  .nyknapp{border:1px dashed #cbd5e1;background:transparent;border-radius:8px;padding:6px;font-size:12px;color:var(--muted);cursor:pointer;margin-top:2px}
-  .nyknapp:hover{border-color:var(--navy);color:var(--navy)}
-  .klubbuke .ukehode{color:var(--klubb)}
-  .lenkeknapp{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:0}
-  .lenkeknapp:hover{color:var(--navy)}
-  .popup label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
-  .felt{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink);max-width:none}
-  .popup .to{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .popup .hake{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
-  .popup .hake input{margin-top:3px}
-  .feil{color:var(--kamp);font-size:13px;min-height:18px;margin-top:8px}
-  .knapper{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-  .knapper .knapp{flex:1}
-  .knapp.hoved{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .knapp.slett{color:var(--kamp);border-color:#fecaca}
-  .tom{padding:40px 20px;text-align:center;color:var(--muted)}
-  footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:10px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-  .forklaring{display:flex;gap:14px;flex-wrap:wrap}
-  .forklaring i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
-  .popup-bak{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-  .popup{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-  .popup h2{font-size:17px;margin:0 0 4px}
-  .popup .rad{font-size:14px;margin:6px 0;color:var(--ink)}
-  .popup .rad span{color:var(--muted);display:inline-block;width:70px}
-  .popup .lukk{margin-top:12px;width:100%}
-  .laster{padding:60px 20px;text-align:center;color:var(--muted)}
-  @media (max-width:700px){
-    :root{--colw:130px;--timew:52px}
-    header{padding:12px}
-    .dato{min-width:120px;font-size:13px}
-    select{max-width:150px}
-  }
+  html,body{margin:0;font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:var(--bla)}
+  button,select{font:inherit}
+  .hero{background:linear-gradient(135deg,var(--bla) 0%,var(--bla-mork) 100%);color:#fff;text-align:center;padding:44px 16px 0;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--rod)}
+  .hero h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.5px}
+  .hero p{margin:8px 0 0;opacity:.85;font-size:15px}
+  .faner{display:flex;justify-content:center;gap:6px;margin-top:28px;flex-wrap:wrap}
+  .faner button{background:none;border:0;color:#fff;opacity:.75;padding:12px 18px;font-size:15px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent}
+  .faner button.aktiv{opacity:1;border-bottom-color:#fff}
+  .faner .skille{width:1px;background:rgba(255,255,255,.3);margin:10px 6px}
+  main{max-width:1120px;margin:0 auto;padding:24px 16px 40px}
+  .filter{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .filter select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--bla);font-weight:600;font-size:14px;cursor:pointer}
+  .info{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:14px;line-height:1.55;margin-bottom:26px}
+  .info .ik{font-size:22px;line-height:1}
+  .sesong{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:16px;padding:18px 20px;margin-bottom:28px;color:#fff}
+  .sesong.off{background:linear-gradient(135deg,var(--bla),#1b56b8)}
+  .sesong.inn{background:linear-gradient(135deg,var(--rod),#e23b55)}
+  .sesong.pause{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+  .sesong .merke{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+  .sesong h2{margin:6px 0 2px;font-size:20px}
+  .sesong p{margin:0;font-size:14px;opacity:.9}
+  .mndnav{display:flex;gap:6px;align-items:center}
+  .mndnav button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
+  .mndnav button:hover{background:rgba(255,255,255,.3)}
+  h2.seksjon{font-size:24px;margin:0 0 14px;font-weight:600;letter-spacing:-.3px}
+  .seksjon-sub{color:var(--muted);font-size:14px;margin:-8px 0 16px}
+  .kortrad{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:36px}
+  .okt{position:relative;border-radius:18px;background:var(--bla);color:#fff;padding:18px 18px 22px;min-height:190px;cursor:pointer;box-shadow:0 6px 0 -1px var(--rod);transition:transform .15s}
+  .okt:nth-child(even){background:var(--rod);box-shadow:0 6px 0 -1px var(--bla)}
+  .okt:hover{transform:translateY(-3px)}
+  .okt .type{font-size:13px;display:flex;gap:6px;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.3);margin-bottom:12px}
+  .okt h3{margin:0;font-size:16px;line-height:1.35}
+  .okt .meta{position:absolute;bottom:16px;left:18px;right:18px;font-size:12px;opacity:.85}
+  .aldervalg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .aldervalg button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+  .aldervalg button.aktiv{background:var(--bla);border-color:var(--bla);color:#fff}
+  .ovelser{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:36px}
+  .ov{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+  .ov:hover{box-shadow:0 10px 24px rgba(11,61,145,.12);transform:translateY(-2px)}
+  .ov .bilde{background:#e9f3ea;aspect-ratio:100/64;position:relative}
+  .ov .bilde svg{width:100%;height:100%;display:block}
+  .ov .nr{position:absolute;top:10px;left:10px;background:var(--rod);color:#fff;font-weight:700;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;font-size:14px}
+  .ov .tekst{padding:12px 14px 14px}
+  .ov .tagg{display:inline-block;font-size:11px;font-weight:600;color:var(--rod);background:var(--rod-lys);border-radius:6px;padding:2px 7px;margin-right:4px}
+  .ov .tagg.b{color:var(--bla);background:var(--bla-lys)}
+  .ov h4{margin:8px 0 4px;font-size:15px}
+  .ov p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+  .tom{color:var(--muted);padding:30px 0;text-align:center}
+  .fagplaner{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:28px}
+  .fagplaner h2{margin:0 0 4px;font-size:20px;color:var(--bla)}
+  .fagplaner p{margin:0 0 14px;color:var(--muted);font-size:14px}
+  .fp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .fp{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;transition:border-color .15s,background .15s}
+  .fp:hover{border-color:var(--bla);background:var(--bla-lys)}
+  .fp .tall{flex:none;width:30px;height:30px;border-radius:8px;background:var(--bla);color:#fff;display:grid;place-items:center;font-size:13px}
+  .fp.r .tall{background:var(--rod)}
+  .fp small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+  .tiim{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--bla-lys);border-radius:16px;padding:18px 20px;font-size:14px}
+  .tiim a.knapp{background:var(--bla);color:#fff;text-decoration:none;border-radius:10px;padding:10px 16px;font-weight:600;white-space:nowrap}
+  .tiim a.knapp:hover{background:var(--bla-mork)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 16px 30px}
+  /* Popup */
+  .bak{position:fixed;inset:0;background:rgba(8,20,45,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:24px 12px;overflow:auto}
+  .vindu{background:#fff;border-radius:18px;max-width:760px;width:100%;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+  .vindu .topp{background:var(--bla);color:#fff;padding:18px 22px;position:relative}
+  .vindu .topp.rod{background:var(--rod)}
+  .vindu .topp h2{margin:4px 0 0;font-size:21px;padding-right:40px}
+  .vindu .topp .liten{font-size:13px;opacity:.85}
+  .lukk{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}
+  .vindu .innhold{padding:20px 22px 24px}
+  .fakta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .fakta span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13px}
+  .vindu .diagram{background:#e9f3ea;border-radius:12px;overflow:hidden;margin-bottom:8px}
+  .vindu .diagram svg{display:block;width:100%;height:auto}
+  .forkl{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:16px}
+  .forkl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .vindu h3{font-size:15px;margin:18px 0 6px;color:var(--bla)}
+  .vindu ol,.vindu ul{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+  .vindu p{font-size:14px;line-height:1.6;margin:0}
+  .steg{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;cursor:pointer}
+  .steg:hover{border-color:var(--bla);background:var(--bla-lys)}
+  .steg .min{flex:none;width:52px;text-align:center;font-weight:700;color:var(--rod);font-size:14px}
+  .steg .del{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+  .steg b{display:block;font-size:14px}
+  .steg .pil{margin-left:auto;color:var(--muted)}
+  .tilbake{background:none;border:0;color:var(--bla);font-weight:600;cursor:pointer;padding:0;margin-bottom:12px;font-size:14px}
+  @media (max-width:600px){ .faner button{padding:10px 10px;font-size:14px} .hero{padding-top:30px} }
 </style>
 </head>
 <body>
-<div class="kort">
-  <header>
-    <div class="tittel">
-      <div class="ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-      <div><h1>Banekalender Andebu Fotball</h1><div id="undertittel">Laster …</div></div>
-    </div>
-    <div class="kontroller">
-      <select id="velgLag" aria-label="Velg lag"><option value="">Alle lag</option></select>
-      <select id="velgAnlegg" aria-label="Velg anlegg"><option value="">Alle anlegg</option></select>
-      <div class="gruppe">
-        <button id="forrige" aria-label="Forrige">&#8249;</button>
-        <div class="dato" id="datoTekst">–</div>
-        <button id="neste" aria-label="Neste">&#8250;</button>
-      </div>
-      <button class="knapp" id="idag">I dag</button>
-      <div class="gruppe bytt">
-        <button id="visDag" class="aktiv">Dag</button>
-        <button id="visUke">Uke</button>
-        <button id="visKlubbrom">Klubbrom</button>
-      </div>
-    </div>
-  </header>
-  <div class="melding" id="melding"></div>
-  <div class="rutenett-wrap" id="wrap"><div class="laster">Henter treningstider og kamper …</div></div>
-  <footer>
-    <div class="forklaring">
-      <span><i style="background:var(--tren-bg);border-left:3px solid var(--tren)"></i>Trening</span>
-      <span><i style="background:var(--kamp-bg);border-left:3px solid var(--kamp)"></i>Kamp</span>
-      <span><i style="background:var(--klubb-bg);border-left:3px solid var(--klubb)"></i>Klubbrom</span>
-      <span><i style="background:var(--egen-bg);border-left:3px solid var(--egen)"></i>Lagt inn av styret</span>
-      <span><i style="background:var(--stengt-bg);border-left:3px solid var(--stengt)"></i>Stengt</span>
-    </div>
-    <div style="display:flex;gap:14px;align-items:center"><button class="lenkeknapp" id="logginn">🔒 Styret</button><span id="oppdatert">Kilde: SB2</span></div>
-  </footer>
-</div>
+<section class="hero">
+  <h1>Økter og øvelser</h1>
+  <p>Andebu IL Fotball – treningsbank for trenerne våre</p>
+  <nav class="faner" id="faner">
+    <button data-fane="fremhevet" class="aktiv">★ Fremhevet</button>
+    <span class="skille"></span>
+    <button data-fane="alle">Alle</button>
+    <button data-fane="okter">Økter</button>
+    <button data-fane="ovelser">Øvelser</button>
+  </nav>
+</section>
 
-<div class="popup-bak" id="popupBak">
-  <div class="popup" role="dialog" aria-modal="true">
-    <h2 id="pTittel"></h2>
-    <div id="pInnhold"></div>
-    <div class="knapper"><button class="knapp" id="pEndre">Endre</button><button class="knapp" id="pLukk">Lukk</button></div>
+<main>
+  <div class="filter" id="filter" style="display:none">
+    <select id="fAlder"><option value="">Alder</option></select>
+    <select id="fType"><option value="">Type</option><option value="okt">Økt</option><option value="ovelse">Øvelse</option></select>
+    <select id="fTema"><option value="">Tema</option></select>
   </div>
-</div>
+  <div id="innhold"></div>
 
-<div class="popup-bak" id="loginBak">
-  <div class="popup" role="dialog" aria-modal="true">
-    <h2>Kun for styret</h2>
-    <div class="rad" style="color:var(--muted);font-size:13px">Skriv passordet for å legge til eller endre.</div>
-    <input type="password" id="lPassord" class="felt" placeholder="Passord" autocomplete="current-password">
-    <div class="feil" id="lFeil"></div>
-    <div class="knapper"><button class="knapp" id="lAvbryt">Avbryt</button><button class="knapp hoved" id="lOk">Logg inn</button></div>
-  </div>
-</div>
+  <section class="fagplaner">
+    <h2>NFFs fagplaner og spillmodeller</h2>
+    <p>Øvelsene våre følger NFFs fagplaner. Les mer om hva hver aldersgruppe skal lære:</p>
+    <div class="fp-grid">
+      <a class="fp" href="https://tiim.no/artikkel/fagplan-6-7-ar-treerfotball" target="_blank" rel="noopener"><span class="tall">1</span><span>Fagplan 6–7 år<small>Treerfotball</small></span></a>
+      <a class="fp" href="https://tiim.no/artikkel/fagplan-8-9-ar-femmerfotball" target="_blank" rel="noopener"><span class="tall">2</span><span>Fagplan 8–9 år<small>Femmerfotball</small></span></a>
+      <a class="fp" href="https://tiim.no/artikkel/fagplan-10-12-ar-syverfotball-og-nierfoball" target="_blank" rel="noopener"><span class="tall">3</span><span>Fagplan 10–12 år<small>Sjuer- og nierfotball</small></span></a>
+      <a class="fp r" href="https://tiim.no/artikkel/landslagsskolens-spillmodell" target="_blank" rel="noopener"><span class="tall">4</span><span>Landslagsskolens spillmodell<small>For ungdom 13+</small></span></a>
+      <a class="fp r" href="https://tiim.no/artikkel/landslagsskolens-ovelsesbank" target="_blank" rel="noopener"><span class="tall">5</span><span>Landslagsskolens øvelsesbank<small>For ungdom 13+</small></span></a>
+    </div>
+  </section>
 
-<div class="popup-bak" id="skjemaBak">
-  <div class="popup" role="dialog" aria-modal="true" id="skjema">
-    <h2 id="fTittel">Ny booking</h2>
-    <label>Bane / rom<select id="fBane" class="felt"></select></label>
-    <label>Dato<input type="date" id="fDato" class="felt"></label>
-    <div class="to"><label>Fra<input type="time" id="fFra" class="felt" step="900"></label><label>Til<input type="time" id="fTil" class="felt" step="900"></label></div>
-    <label>Type<select id="fType" class="felt"><option value="trening">Trening</option><option value="kamp">Kamp</option><option value="mote">Møte</option><option value="stengt">Stengt / avlyst</option><option value="annet">Annet</option></select></label>
-    <label>Lag eller navn<input id="fLag" class="felt" placeholder="F.eks. Styremøte eller Andebu Jenter 10 (2017)"></label>
-    <label>Notat (valgfritt)<input id="fNotat" class="felt" placeholder="F.eks. kontaktperson"></label>
-    <label class="hake" id="fOverstyrRad"><input type="checkbox" id="fOverstyr"> Overstyr SB2 (skjul SB2-økter på samme bane og tid)</label>
-    <div class="feil" id="fFeil"></div>
-    <div class="knapper"><button class="knapp slett" id="fSlett">Slett</button><button class="knapp" id="fAvbryt">Avbryt</button><button class="knapp hoved" id="fLagre">Lagre</button></div>
-  </div>
-</div>
+  <section class="tiim">
+    <div><b>Vil du ha mer inspirasjon?</b><br>Finn flere treningsøkter og øvelser på NFFs trenerportal tiim.no.</div>
+    <a class="knapp" href="https://tiim.no/okter-og-ovelser" target="_blank" rel="noopener">Finn flere økter på tiim.no →</a>
+  </section>
+</main>
+<footer>Øvelsene er laget for Andebu IL Fotball og bygger på NFFs fagplaner. Inspirasjon: tiim.no – Norges Fotballforbund.</footer>
+
+<div class="bak" id="bak"><div class="vindu" id="vindu"></div></div>
 
 <script>
 (() => {
-  // ---------- Innstillinger ----------
-  const API = (new URLSearchParams(location.search).get('kilde')) || '/api/uke';
-  const OPPDATER_MIN = 10;
-  const MIN_START = 15 * 60, MIN_SLUTT = 21 * 60; // vis minst 15–21
+// ============ ØVELSESBANK ============
+// Diagram: r=Andebu-spiller (rød), b=motspiller (blå), k=keeper, c=kjegle, o=ball,
+// g=mål (x,y,bredde, retning u/d/l/r), a=pasning, d=dribling, l=løp. Bane 100x64.
+const OV = [
+{ id:'trollmann', n:'Trollmannen', a:['6-7','8-9'], t:'Sjef over ballen', r:'oppvarming', f:['off','sesong'], tid:10, sp:'Alle', ut:'1 ball per spiller, 4 kjegler',
+  org:'Firkant ca. 20 x 20 m. Alle har ball. 1–2 trollmenn uten ball.',
+  g:['Alle fører ballen rundt i firkanten.','Trollmennene prøver å sparke ballene ut av firkanten.','Mister du ballen: hent den, gjør 5 tåtrykk på ballen og kom inn igjen.','Bytt trollmann hvert minutt.'],
+  c:['Hold ballen tett inntil foten','Løft blikket – se hvor trollmannen er','Bruk kroppen mellom trollmann og ball'],
+  v:'Den som mister ballen blir ny trollmann.',
+  d:['c 15 8','c 85 8','c 15 56','c 85 56','r 30 20','o 33 22','r 60 18','o 63 20','r 45 40','o 48 42','r 70 44','o 72 46','b 52 28','d 30 20 22 30','d 70 44 78 36','l 52 28 46 38'] },
+{ id:'trafikklys', n:'Trafikklys', a:['6-7','8-9'], t:'Sjef over ballen', r:'oppvarming', f:['off','sesong'], tid:8, sp:'Alle', ut:'1 ball per spiller',
+  org:'Firkant ca. 20 x 20 m. Alle har ball. Treneren roper farger.',
+  g:['Grønt: før ballen fort.','Gult: før ballen sakte med mange små touch.','Rødt: stopp ballen med sålen.','Blått: vend og før motsatt vei.'],
+  c:['Mange små touch','Stopp med sålen, ikke med hånda','Se opp mellom hvert touch'],
+  v:'Legg til «Lilla»: før ballen med svak fot.',
+  d:['c 15 8','c 85 8','c 15 56','c 85 56','r 25 20','o 28 22','r 55 15','o 58 17','r 40 44','o 43 46','r 72 38','o 74 40','d 25 20 38 24','d 55 15 66 26','d 40 44 30 36','d 72 38 70 26'] },
+{ id:'skattejakt', n:'Skattejakten', a:['6-7'], t:'Sjef over ballen', r:'hoved', f:['off','sesong'], tid:12, sp:'4 lag', ut:'Mange kjegler («skatter»), 1 ball per spiller',
+  org:'Mange kjegler i midten. Hvert lag har en «borg» i hvert hjørne.',
+  g:['Én og én fører ballen inn til midten.','Stopp ballen, plukk opp én skatt og før ballen tilbake til borgen.','Neste spiller starter når forrige er hjemme.','Hvilket lag har flest skatter etter 2 minutter?'],
+  c:['Før ballen tett når det er trangt','Stopp ballen før du plukker','Heia på lagkameratene!'],
+  v:'Lov å «stjele» skatter fra andre borger.',
+  d:['c 46 28','c 50 32','c 54 28','c 48 36','c 52 26','r 10 8','r 90 8','r 10 56','r 90 56','o 14 11','d 10 8 44 26','d 90 56 56 36'] },
+{ id:'broer', n:'Bro-løpet', a:['6-7','8-9'], t:'Sjef over ballen', r:'hoved', f:['off','sesong'], tid:10, sp:'Alle', ut:'12–16 kjeglemål («broer»), 1 ball per spiller',
+  org:'Spre små kjeglemål (1 m brede) over et område på ca. 25 x 25 m.',
+  g:['Før ballen gjennom så mange broer du klarer på 60 sekunder.','Du kan ikke ta samme bro to ganger på rad.','Tell høyt!','Ny runde: prøv å slå din egen rekord.'],
+  c:['Bruk innside og utside','Se etter ledig bro','Små touch før broen, litt større etter'],
+  v:'Bare venstre fot / bare høyre fot.',
+  d:['c 20 14','c 24 14','c 50 10','c 54 10','c 76 18','c 80 18','c 30 44','c 34 44','c 62 40','c 66 40','c 46 54','c 50 54','r 12 30','o 15 31','d 12 30 22 16','d 22 16 32 42'] },
+{ id:'speilet', n:'Speilet', a:['8-9','10-12'], t:'Sjef over ballen', r:'oppvarming', f:['off'], tid:8, sp:'To og to', ut:'1 ball per spiller',
+  org:'To og to står vendt mot hverandre, ca. 3 m mellom. Begge har ball.',
+  g:['Leder gjør bevegelser med ballen: sålerulling, tåtrykk, finter.','Den andre gjør det samme – som et speil.','Bytt leder hvert 45. sekund.'],
+  c:['Rolig og kontrollert først – så raskere','Bruk begge føtter','Hold blikket oppe'],
+  v:'Leder får lov å stikke av – den andre skal følge.',
+  d:['r 35 32','o 38 33','r 65 32','o 62 33','r 35 50','o 38 51','r 65 50','o 62 51','r 35 14','o 38 15','r 65 14','o 62 15'] },
+{ id:'en-mot-en-linje', n:'1 mot 1 til linje', a:['8-9','10-12'], t:'Vinne ball', r:'hoved', f:['off','sesong'], tid:12, sp:'To og to', ut:'Kjegler, 1 ball per par',
+  org:'Mange små baner, ca. 10 x 15 m. Én angriper, én forsvarer.',
+  g:['Forsvarer spiller ballen til angriper og går i press.','Angriper prøver å føre ballen over motsatt linje.','Forsvarer prøver å vinne ballen og føre over den andre linja.','Bytt roller etter hver runde.'],
+  c:['Angriper: tør å utfordre – fart forbi','Forsvarer: kom raskt, lavt og sidestilt','Les når du kan sette inn takling'],
+  v:'Poeng for vellykket finte.',
+  d:['c 25 14','c 75 14','c 25 50','c 75 50','r 50 44','o 50 40','b 50 22','d 50 44 40 18','l 50 22 46 34'] },
+{ id:'finteskogen', n:'Finteskogen', a:['10-12','13-16'], t:'Sjef over ballen', r:'hoved', f:['off'], tid:12, sp:'Grupper på 3–4', ut:'8 kjegler per gruppe',
+  org:'Kjegler i sikksakk med 3 m mellom. Spillerne står i kø.',
+  g:['Før ballen mot kjegla og gjør en finte før du passerer.','Runde 1: kroppsfinte. Runde 2: overstegsfinte. Runde 3: Cruyff-vending.','Etter siste kjegle: akselerer 5 m.','Gå rolig tilbake på siden.'],
+  c:['Finte når du er ca. 1 m fra kjegla','Senk skuldra – overbevis!','Fart ut av finten'],
+  v:'Sett inn en passiv forsvarer ved siste kjegle.',
+  d:['r 10 32','o 13 32','c 22 26','c 34 38','c 46 26','c 58 38','c 70 26','c 82 38','d 10 32 22 30','d 22 30 34 34','d 34 34 46 30','d 46 30 58 34','d 58 34 70 30','d 70 30 90 32'] },
+{ id:'porter', n:'Pasning gjennom porter', a:['6-7','8-9'], t:'Spille seg framover', r:'hoved', f:['off','sesong'], tid:10, sp:'To og to', ut:'10 kjeglemål, 1 ball per par',
+  org:'Små porter spredt rundt i et område på 25 x 25 m.',
+  g:['To og to sentrer ballen til hverandre gjennom en port.','Etter hver pasning finner dere en ny port.','Ett poeng per pasning gjennom en port.','Hvem får flest poeng på 90 sekunder?'],
+  c:['Pasning med innsiden av foten','Ta imot ballen og legg den klar','Snakk sammen – rop navn'],
+  v:'Mottaker må ta imot med motsatt fot.',
+  d:['c 30 20','c 30 26','c 60 36','c 60 42','c 46 12','c 52 12','c 72 18','c 72 24','r 22 23','r 40 23','a 22 23 40 23','r 54 39','r 68 39','a 68 39 54 39'] },
+{ id:'firkant-pass', n:'Pasningsfirkant – pass og følg', a:['10-12','13-16'], t:'Spille seg framover', r:'oppvarming', f:['off','sesong'], tid:10, sp:'5–6 per firkant', ut:'4 kjegler, 2 baller',
+  org:'Firkant 12 x 12 m. Spillere ved hver kjegle, to ved start.',
+  g:['Pass til neste kjegle og løp etter ballen.','Mottaker åpner opp og tar med seg ballen mot neste.','Når det sitter: start med to baller samtidig.','Bytt retning etter 2 minutter.'],
+  c:['Åpen kroppsstilling før du får ballen','Første touch bort fra kjegla','Pasning på riktig fot'],
+  v:'Maks to touch / direktespill.',
+  d:['c 30 14','c 70 14','c 70 50','c 30 50','r 30 14','r 70 14','r 70 50','r 30 50','a 30 14 68 14','a 70 16 70 48','l 30 14 66 16'] },
+{ id:'rondo', n:'Rondo 4 mot 1', a:['10-12','13-16'], t:'Spille seg framover', r:'hoved', f:['off','sesong'], tid:12, sp:'5 per gruppe', ut:'4 kjegler, 1 ball, vester',
+  org:'Firkant 10 x 10 m. Fire på utsiden, én i midten.',
+  g:['De fire på utsiden holder ballen i laget.','Den i midten prøver å vinne ballen.','Vinner midtspilleren ballen, bytter hun/han med den som mistet den.','10 pasninger på rad = poeng.'],
+  c:['Vær tilgjengelig – flytt deg langs linja','Pass på foten som er lengst fra presset','Rask ballfart'],
+  v:'5 mot 2 i en litt større firkant.',
+  d:['c 30 12','c 70 12','c 70 52','c 30 52','r 50 12','r 70 32','r 50 52','r 30 32','b 50 32','o 52 14','a 50 12 68 30','a 70 32 52 50','l 50 32 58 24'] },
+{ id:'veggspill', n:'Trekant med veggspill', a:['10-12','13-16'], t:'Spille seg framover', r:'hoved', f:['off','sesong'], tid:12, sp:'3 per gruppe', ut:'3 kjegler, 1 ball',
+  org:'Trekant med 10–12 m mellom kjeglene.',
+  g:['A spiller til B og løper forbi.','B spiller ballen direkte tilbake i løpsbanen til A (vegg).','A tar med ballen til C, som starter på nytt.','Roter posisjoner.'],
+  c:['Pasning og løp i samme øyeblikk','Veggen spilles på første touch','Løp forbi – ikke bak'],
+  v:'Legg inn en passiv forsvarer ved B.',
+  d:['c 20 50','c 50 14','c 80 50','r 20 50','o 23 48','r 50 14','r 80 50','a 20 50 48 16','l 20 50 60 30','a 50 14 60 30','d 60 30 78 48'] },
+{ id:'jokere', n:'4 mot 4 med 2 jokere', a:['10-12','13-16'], t:'Spille seg framover', r:'spill', f:['sesong','off'], tid:15, sp:'10', ut:'Kjegler, vester i 3 farger, 1 ball',
+  org:'Bane 25 x 30 m. To lag på 4 og 2 jokere som alltid er med laget som har ballen.',
+  g:['Laget med ball skal holde ballen ved hjelp av jokerne.','Poeng: 8 pasninger på rad, eller pasning til medspiller på motsatt linje.','Jokerne får maks 2 touch.','Bytt jokere etter 3 minutter.'],
+  c:['Bredde og dybde når vi har ballen','Spill på jokeren når det er trangt','Spill framover når det er mulig'],
+  v:'Jokerne står på kortlinjene og laget skal spille fra side til side.',
+  d:['c 15 10','c 85 10','c 15 54','c 85 54','r 30 20','r 45 40','r 62 22','r 70 44','b 38 30','b 55 30','b 52 48','b 75 32','k 15 32','k 85 32','o 32 22','a 30 20 15 30','a 45 40 68 44'] },
+{ id:'dribbleskudd', n:'Dribling og skudd', a:['8-9','10-12'], t:'Komme til avslutning', r:'hoved', f:['off','sesong'], tid:12, sp:'2 køer + keeper', ut:'Mål, kjegler, mange baller',
+  org:'To køer ca. 25 m fra mål. Kjegler som slalåm fram mot 16-meteren.',
+  g:['Før ballen gjennom slalåmen.','Avslutt på mål før du kommer inn i feltet.','Hent ballen og still deg i den andre køen.','Annenhver fra hver side.'],
+  c:['Se opp før du skyter – hvor er keeperen?','Skudd langs bakken i hjørnet','Treff mål – det er alltid sjanse for retur'],
+  v:'Med forsvarer som starter bak.',
+  d:['g 50 4 24 u','k 50 8','r 30 58','r 70 58','o 33 56','c 34 46','c 30 38','c 36 30','d 30 58 34 28','a 34 28 44 6','c 66 46','c 70 38','c 64 30'] },
+{ id:'skuddkonk', n:'Skuddkonkurranse med vegg', a:['10-12','13-16'], t:'Komme til avslutning', r:'hoved', f:['off','sesong'], tid:15, sp:'2 lag + keeper', ut:'Mål, baller, vester',
+  org:'To lag i kø på hver side ca. 25 m fra mål. En veggspiller står ved 16-meteren.',
+  g:['Spill ballen inn i veggspilleren.','Veggen legger ballen av på skrå inn i løpsbanen.','Avslutt på maks to touch.','Lagpoeng for mål. Først til 10 vinner.'],
+  c:['Pasning med fart inn i veggen','Løp mot ballen – ikke vent på den','Plassering foran kraft'],
+  v:'Veggen kan også vende og skyte selv.',
+  d:['g 50 4 24 u','k 50 8','r 50 26','r 28 54','r 72 54','o 30 52','a 28 54 48 28','a 50 26 40 20','l 28 54 40 20','a 40 20 42 6'] },
+{ id:'hinderlop', n:'Hinderløype til mål', a:['6-7'], t:'Komme til avslutning', r:'hoved', f:['off','sesong'], tid:12, sp:'2–3 køer', ut:'Kjegler, ringer/hindre, små mål',
+  org:'Løype med slalåm, «tunnel» av to kjegler og et lite mål til slutt.',
+  g:['Før ballen gjennom slalåmen.','Spill ballen gjennom tunnelen og løp rundt.','Skyt i det lille målet.','Jubel – og løp tilbake!'],
+  c:['Små touch i slalåmen','Se på målet før du skyter','Det er lov å bomme – prøv igjen'],
+  v:'Konkurranse mellom køene.',
+  d:['g 88 32 14 r','r 8 32','o 11 32','c 20 26','c 30 38','c 40 26','c 52 28','c 52 36','d 8 32 20 30','d 20 30 30 34','d 30 34 44 32','a 44 32 60 32','l 44 32 60 32','a 66 32 86 32'] },
+{ id:'to-mot-en', n:'2 mot 1 mot mål', a:['8-9','10-12','13-16'], t:'Komme til avslutning', r:'hoved', f:['sesong'], tid:15, sp:'Grupper på 3 + keeper', ut:'Mål, baller, vester',
+  org:'Bane 20 x 25 m med mål. To angripere starter fra midtlinja, én forsvarer fra målet.',
+  g:['Forsvarer spiller ballen ut til angriperne.','Angriperne skal komme til avslutning før 10 sekunder.','Vinner forsvarer ballen: kontre over midtlinja.','Bytt roller hver tredje runde.'],
+  c:['Ballfører: utfordre forsvareren!','Medspiller: gi en god pasningsvinkel','Spill når forsvareren har bestemt seg'],
+  v:'3 mot 2 med to forsvarere.',
+  d:['g 50 4 22 u','k 50 8','b 50 22','r 38 54','r 64 54','o 40 52','d 38 54 42 34','l 64 54 62 24','a 42 34 60 26','a 60 26 54 6','l 50 22 44 32'] },
+{ id:'innlegg', n:'Innlegg og avslutning', a:['13-16'], t:'Komme til avslutning', r:'hoved', f:['sesong'], tid:15, sp:'8–12 + keeper', ut:'Mål, baller, kjegler',
+  org:'Halv bane. Kantspillere på hver side, angripere i kø sentralt.',
+  g:['Midtbanespiller spiller ut til kanten.','Kanten fører ballen opp og slår innlegg.','To angripere går på første og andre stolpe.','Roter: kant → angriper → midtbane.'],
+  c:['Innlegg tidlig og hardt mellom keeper og forsvar','Angripere: timing – ikke kom for tidlig','Ett løp nær, ett løp bort'],
+  v:'Legg til to forsvarere i feltet.',
+  d:['g 50 4 24 u','k 50 8','r 50 44','r 12 30','o 14 32','r 44 26','r 58 26','a 50 44 14 32','d 12 30 14 12','a 14 12 44 10','l 44 26 44 10','l 58 26 60 12'] },
+{ id:'styr-ut', n:'1 mot 1 – styr angriperen ut', a:['10-12','13-16'], t:'Hindre avslutning', r:'hoved', f:['sesong'], tid:12, sp:'To og to + keeper', ut:'Mål, kjegler, baller',
+  org:'Kanal 12 m bred foran mål. Angriper starter 25 m ut, forsvarer ved målet.',
+  g:['Forsvarer spiller ballen til angriper og går ut.','Angriper skal score, forsvarer skal styre angriperen ut mot siden.','Forsvarer får poeng for å vinne ball eller tvinge fram skudd fra dårlig vinkel.','Bytt roller.'],
+  c:['Kom raskt ut – brems ned de siste metrene','Sidestilt – vis angriperen ut','Ikke kast deg – vent på feil touch'],
+  v:'Angriper får 6 sekunder på å avslutte.',
+  d:['g 50 4 22 u','k 50 8','c 38 10','c 62 10','c 38 56','c 62 56','r 50 52','o 50 48','b 50 14','l 50 14 50 34','d 50 48 58 30'] },
+{ id:'gjenvinning', n:'5 sekunder – vinn ballen tilbake', a:['10-12','13-16'], t:'Vinne ball', r:'spill', f:['sesong'], tid:15, sp:'8–12', ut:'Kjegler, vester, baller',
+  org:'Bane 30 x 25 m. 4 mot 4 (eller 5 mot 5) med små mål.',
+  g:['Vanlig spill.','Når laget mister ballen, har de 5 sekunder på å vinne den tilbake.','Vinner de den innen 5 sekunder = 1 poeng.','Mål = 2 poeng.'],
+  c:['Nærmeste spiller går rett i press','De andre stenger pasningsmuligheter','Hele laget reagerer samtidig'],
+  v:'Treneren teller høyt fra 5 og ned.',
+  d:['g 4 32 12 l','g 96 32 12 r','r 50 30','r 60 20','r 62 44','r 40 46','b 44 26','b 70 32','b 30 20','b 34 40','o 46 28','l 50 30 46 28','l 60 20 52 24','l 62 44 52 36'] },
+{ id:'tre-mot-tre', n:'3 mot 3 – treerfotball', a:['6-7','8-9'], t:'Komme til avslutning', r:'spill', f:['off','sesong'], tid:20, sp:'6 per bane', ut:'2 små mål, vester',
+  org:'Bane ca. 15 x 20 m. To små mål. Ingen keeper.',
+  g:['Vanlig kamp 3 mot 3.','Innspark eller innføring når ballen går ut.','Spill 3–4 minutter, så pause og nye lag.','Lag flere baner ved siden av hverandre.'],
+  c:['Tør å drible!','Prøv å score – skyt når du kan','Hjelp hverandre når laget har mistet ballen'],
+  v:'Mål etter dribling over linja teller dobbelt.',
+  d:['g 4 32 10 l','g 96 32 10 r','r 40 24','r 52 40','r 66 28','b 34 36','b 58 22','b 76 38','o 54 38','d 52 40 70 36'] },
+{ id:'fire-smaamaal', n:'4 mot 4 på fire småmål', a:['8-9','10-12'], t:'Spille seg framover', r:'spill', f:['off','sesong'], tid:20, sp:'8', ut:'4 småmål eller kjeglemål, vester',
+  org:'Bane 25 x 30 m. Hvert lag forsvarer to mål og angriper to mål.',
+  g:['Score i ett av motstanderens to mål.','Spill dit det er ledig – bytt side!','Spill 4 minutter, så pause.','Bytt motstander.'],
+  c:['Se opp: hvor er det ledig?','Vend spillet hvis det er tett','Bredde – bruk hele banen'],
+  v:'Mål kun på føring gjennom målet.',
+  d:['g 4 16 8 l','g 4 48 8 l','g 96 16 8 r','g 96 48 8 r','r 30 28','r 44 44','r 58 20','r 64 40','b 40 18','b 52 32','b 70 28','b 76 48','o 46 42','a 44 44 62 40','d 64 40 90 46'] },
+{ id:'futsal', n:'Futsalkamp inne', a:['8-9','10-12','13-16'], t:'Komme til avslutning', r:'spill', f:['off'], tid:20, sp:'8–10', ut:'Futsalball, 2 mål, vester',
+  org:'Gymsal eller hall. 4 + keeper mot 4 + keeper. Futsalball (spretter mindre).',
+  g:['Vanlig futsalkamp.','Innspark med foten fra sidelinja.','Keeper kaster ut – ikke sparker.','Rullerende bytter hvert 2. minutt.'],
+  c:['Bruk sålen – futsal er perfekt for ballkontroll','Rask ballflyt og bevegelse','Spill deg ut fra keeper'],
+  v:'Mål etter maks 3 touch teller dobbelt.',
+  d:['g 4 32 12 l','g 96 32 12 r','k 8 32','k 92 32','r 30 22','r 44 44','r 60 28','b 40 32','b 54 18','b 66 44','o 32 24','a 30 22 58 28','d 60 28 80 30'] },
+{ id:'kongen', n:'Kongen på haugen', a:['8-9','10-12'], t:'Vinne ball', r:'spill', f:['off'], tid:15, sp:'2 per bane', ut:'Kjegler, små mål',
+  org:'Mange små baner (10 x 15 m) med to småmål. 1 mot 1.',
+  g:['Spill 1 mot 1 i 90 sekunder.','Vinneren rykker én bane opp, taperen én bane ned.','Bane 1 er «Haugen» – hvem blir konge?','Uavgjort: stein, saks, papir.'],
+  c:['Utfordre motstanderen – tør!','Beskytt ballen med kroppen','Kom raskt i forsvar når du mister ballen'],
+  v:'2 mot 2 for de eldste.',
+  d:['g 4 32 8 l','g 96 32 8 r','r 44 30','o 47 31','b 58 32','d 44 30 30 26'] },
+{ id:'bevegelse', n:'Bevegelsesløype', a:['6-7','8-9','10-12','13-16'], t:'Sjef over ballen', r:'oppvarming', f:['off'], tid:10, sp:'Alle i 2–3 køer', ut:'Kjegler, hekker/ringer, baller',
+  org:'Løype: hopp over lave hindre, sidelengs mellom kjegler, kryp under, så ballføring tilbake.',
+  g:['Hopp jamfota over hindrene.','Sideveis løp mellom kjeglene.','Spurt 5 m.','Ta ballen og før den tilbake til køen.'],
+  c:['Lette og raske føtter','Bruk armene','Balanse – land mykt'],
+  v:'Lag konkurranse mellom køene.',
+  d:['r 8 20','r 8 44','c 22 20','c 30 20','c 38 20','c 50 14','c 56 26','c 62 14','c 68 26','l 8 20 46 20','l 50 14 70 26','d 74 32 10 44'] },
+{ id:'sjonglering', n:'Sjongleringsutfordringen', a:['8-9','10-12','13-16'], t:'Sjef over ballen', r:'oppvarming', f:['off'], tid:8, sp:'Alle', ut:'1 ball per spiller',
+  org:'Alle sprer seg ut med hver sin ball.',
+  g:['Nivå 1: kast – én touch – fang.','Nivå 2: to touch før du fanger.','Nivå 3: så mange som mulig uten å fange.','Skriv rekorden din og prøv å slå den neste trening.'],
+  c:['Treff midt på ballen med vrista','Små løft – ikke høyt','Begge føtter'],
+  v:'Bruk lår og hode også.',
+  d:['r 25 20','o 25 15','r 50 30','o 50 25','r 75 20','o 75 15','r 35 48','o 35 43','r 65 48','o 65 43'] },
+{ id:'haien', n:'Haien', a:['6-7','8-9'], t:'Sjef over ballen', r:'oppvarming', f:['off','sesong'], tid:10, sp:'Alle', ut:'1 ball per spiller, kjegler',
+  org:'Bane 20 x 30 m. «Fiskene» med ball står på den ene linja. 1–2 haier i midten.',
+  g:['På «Svøm!» fører fiskene ballen over til andre siden.','Haiene prøver å sparke ballene ut.','Mister du ballen, blir du også hai.','Siste fisk vinner.'],
+  c:['Finn ledig rom','Fart når det er åpent','Beskytt ballen'],
+  v:'Haiene må holde hverandre i hånda.',
+  d:['c 10 6','c 90 6','c 10 58','c 90 58','r 12 14','r 12 26','r 12 38','r 12 50','o 15 15','o 15 27','o 15 39','b 50 22','b 50 42','d 12 26 86 22','d 12 50 86 52'] },
+{ id:'to-mot-to', n:'2 mot 2 – forsvar sammen', a:['13-16'], t:'Hindre avslutning', r:'hoved', f:['sesong'], tid:15, sp:'Grupper på 4 + keeper', ut:'Mål, baller, vester',
+  org:'Bane 20 x 25 m foran mål. To angripere mot to forsvarere.',
+  g:['Trener spiller ballen inn til angriperne.','Forsvarerne skal hindre avslutning og vinne ballen.','Forsvarer nr. 1 går i press, nr. 2 sikrer.','Vinner forsvaret ballen: spill til treneren.'],
+  c:['Press og sikring – snakk sammen!','Sikrer står skrått bak, ikke på linje','Bytt roller når ballen flyttes'],
+  v:'3 mot 3 med én ekstra angriper fra siden.',
+  d:['g 50 4 24 u','k 50 8','r 40 46','r 62 48','o 42 44','b 44 30','b 56 22','l 44 30 42 40','l 56 22 52 30','a 40 46 62 48'] },
+{ id:'press-spill', n:'Spill med pressingsignal', a:['13-16'], t:'Vinne ball', r:'spill', f:['sesong'], tid:20, sp:'12–16 + keepere', ut:'2 mål, vester, baller',
+  org:'Bane 50 x 40 m. 6 mot 6 + keepere.',
+  g:['Vanlig spill.','Treneren gir pressingsignal: dårlig touch, pasning bakover eller ball mot sidelinja.','Ved signal går hele laget fram samtidig.','Ballvinning på motstanderens halvdel = ekstra poeng.'],
+  c:['Kjenn igjen signalet – og gå sammen','Nærmeste spiller setter tonen','Steng innover – press utover'],
+  v:'Mål innen 10 sek etter ballvinning teller dobbelt.',
+  d:['g 4 32 14 l','g 96 32 14 r','k 8 32','k 92 32','b 20 20','b 22 44','b 34 32','r 40 18','r 40 46','r 30 36','o 22 44','l 40 46 26 44','l 30 36 24 38','l 40 18 26 26'] },
+{ id:'kontring', n:'Overgang 3 mot 2', a:['13-16'], t:'Komme til avslutning', r:'hoved', f:['sesong'], tid:15, sp:'5–10 + keeper', ut:'Mål, baller',
+  org:'Halv bane. Tre angripere fra midtlinja mot to forsvarere.',
+  g:['Trener spiller ballen til angriperne.','Kom til avslutning så raskt som mulig.','Etter avslutning: to av angriperne blir nye forsvarere.','Hold flyten gående.'],
+  c:['Spill ballen tidlig framover','Bredde – trekk forsvarerne fra hverandre','Ballfører: løp mot en forsvarer og bind ham'],
+  v:'En forsvarer til kommer fra midten etter 3 sek.',
+  d:['g 50 4 24 u','k 50 8','b 42 24','b 58 24','r 30 56','r 50 56','r 70 56','o 50 52','d 50 56 50 36','l 30 56 30 22','l 70 56 70 22','a 50 36 68 24'] },
+{ id:'k-grunn', n:'Keeper: Grunnstilling og grep', a:['keeper'], t:'Keeper', r:'oppvarming', f:['off','sesong'], tid:10, sp:'Keepere + trener', ut:'Baller',
+  org:'Keeper i mål, trener 5–6 m foran.',
+  g:['Trener kaster ballen på bryst-høyde – keeper griper «W-grep».','Trener ruller ballen – keeper går ned og samler opp.','Halvhøy ball – keeper tar med «korg».','10 av hver.'],
+  c:['Vekten på fremre del av foten','Hendene foran kroppen','Fang ballen foran deg – ikke la den komme til kroppen'],
+  v:'Keeper sitter på kne for de yngste.',
+  d:['g 50 6 24 u','k 50 10','r 50 34','o 50 22','a 50 34 50 14'] },
+{ id:'k-fall', n:'Keeper: Fallteknikk', a:['keeper'], t:'Keeper', r:'hoved', f:['off'], tid:15, sp:'Keepere + trener', ut:'Baller, matte inne',
+  org:'Inne på matte eller på mykt gress. Keeper på kne først, så stående.',
+  g:['Fra kne: fall til siden og fang ballen som rulles.','Fra huk: fall og fang ballen i hoftehøyde.','Fra stående: lite steg mot ballen og fall.','Begge sider.'],
+  c:['Fall på siden – aldri på magen','Steg mot ballen før du faller','Ballen først i bakken, så hendene over'],
+  v:'Trener sparker i stedet for å kaste.',
+  d:['g 50 6 28 u','k 50 10','r 50 36','o 40 14','a 50 36 40 14','l 50 10 40 12'] },
+{ id:'k-rekkevidde', n:'Keeper: Rekkevidde og skyv', a:['keeper'], t:'Keeper', r:'hoved', f:['sesong'], tid:15, sp:'Keepere + trener', ut:'Baller, kjegler',
+  org:'Mål med to kjegler ca. 1 m innenfor stolpene. Trener skyter fra 11 m.',
+  g:['Trener skyter mot hjørnene utenfor kjeglene.','Keeper skyver seg fra med foten nærmest ballen.','Fang ballen hvis mulig, ellers styr den utenfor stolpen.','Annenhver side.'],
+  c:['Skyv fra med foten nærmest ballen','Hendene fram og ut mot ballen','Styr retur ut mot siden – ikke inn i feltet'],
+  v:'Keeper starter med en sideforflytning.',
+  d:['g 50 6 30 u','k 50 10','c 40 8','c 60 8','r 50 38','o 50 34','a 50 38 36 8','l 50 10 38 9'] },
+{ id:'k-utlop', n:'Keeper: 1 mot 1 – utløp', a:['keeper'], t:'Keeper', r:'hoved', f:['sesong'], tid:15, sp:'Keepere + angripere', ut:'Mål, baller',
+  org:'Angriper starter 25 m ut med ball. Keeper i mål.',
+  g:['Angriper fører ballen mot mål.','Keeper går ut og gjør seg stor.','Kommer angriperen for nær: gå ned og blokker.','Angriper skal score, keeper skal stoppe.'],
+  c:['Gå ut når angriperen har ballen langt fra foten','Stå stille idet det skytes','Bli stor – «stjerne» eller blokk'],
+  v:'Angriper får bare 5 sekunder.',
+  d:['g 50 4 24 u','k 50 8','r 50 52','o 50 48','d 50 52 50 26','l 50 8 50 20'] },
+{ id:'k-foten', n:'Keeper: Utspill med foten', a:['keeper'], t:'Keeper', r:'hoved', f:['off','sesong'], tid:12, sp:'Keepere + 2 medspillere', ut:'Mål, baller, kjegler',
+  org:'To medspillere på hver side ca. 15 m ut. Trener spiller tilbakepasning.',
+  g:['Trener spiller tilbakepasning til keeper.','Keeper tar imot og spiller til ledig medspiller.','Trener roper «høyre» eller «venstre» sent.','Variér: én touch / to touch.'],
+  c:['Åpen kroppsstilling før ballen kommer','Første touch bort fra presset','Pasning på riktig fot til medspiller'],
+  v:'En presspiller jager keeperen.',
+  d:['g 50 4 24 u','k 50 10','r 22 24','r 78 24','r 50 44','o 50 40','a 50 44 50 14','a 50 10 24 24'] },
+{ id:'k-reaksjon', n:'Keeper: Reaksjonsredninger', a:['keeper'], t:'Keeper', r:'hoved', f:['off'], tid:12, sp:'Keepere + trener', ut:'Baller, kjegler eller hekk',
+  org:'Keeper i mål. Trener skyter fra 8–10 m – noen ganger gjennom kjegler som gjør retningen uforutsigbar.',
+  g:['Keeper står klar i grunnstilling.','Trener skyter raskt etter hverandre (5 skudd).','Keeper reiser seg raskt etter hver redning.','Pause og bytt.'],
+  c:['Klar før hvert skudd','Hendene opp og fram','Rask opp etter redning'],
+  v:'Keeper snur seg på signal før skuddet.',
+  d:['g 50 6 26 u','k 50 10','c 46 22','c 54 22','r 50 34','o 50 30','a 50 34 44 8'] },
+{ id:'fotballtennis', n:'Fotballtennis', a:['8-9','10-12','13-16'], t:'Sjef over ballen', r:'spill', f:['sesong'], tid:20, sp:'4–6 per bane', ut:'Nett eller benk/kjegler, ball',
+  org:'Bane 6 x 12 m delt i to med nett, benk eller kjeglerekke.',
+  g:['2 mot 2 (eller 3 mot 3).','Ballen kan sprette én gang per side.','Maks tre touch per lag.','Spill til 11.'],
+  c:['Kontroller ballen før du spiller over','Snakk sammen – hvem tar ballen?','Bruk alle kroppsdeler unntatt armene'],
+  v:'Én touch per spiller.',
+  d:['c 50 14','c 50 22','c 50 30','c 50 38','c 50 46','r 28 24','r 30 42','b 70 22','b 72 40','o 40 30','a 28 24 70 22'] },
+{ id:'treff-kjegla', n:'Treff kjegla', a:['6-7','8-9'], t:'Spille seg framover', r:'spill', f:['off','sesong'], tid:12, sp:'2 lag', ut:'Mange kjegler med ball oppå eller flasker, baller',
+  org:'To lag på hver sin side av en midtlinje, kjegler på midten.',
+  g:['Spill ballen langs bakken og prøv å treffe kjeglene.','Kjegler som faller, flyttes til motstanderens side.','Laget med færrest kjegler på sin side vinner.','Ingen går over midtlinja.'],
+  c:['Pasning med innsiden – sikte!','Ta imot ballen før du spiller den','Fart og presisjon'],
+  v:'Bare svak fot.',
+  d:['c 48 14','c 52 26','c 48 38','c 52 50','r 20 18','r 20 32','r 20 46','b 80 18','b 80 32','b 80 46','o 24 32','a 20 32 48 38'] },
+{ id:'hold-ballen', n:'Hold ballen 5 mot 3', a:['10-12','13-16'], t:'Spille seg framover', r:'spill', f:['off','sesong'], tid:15, sp:'8', ut:'Kjegler, vester',
+  org:'Bane 20 x 20 m. 5 spillere mot 3.',
+  g:['De fem holder ballen i laget.','De tre prøver å vinne ballen.','8 pasninger = poeng til de fem. Ballvinning = poeng til de tre.','Bytt de tre hvert 2. minutt.'],
+  c:['Vær spillbar – flytt deg ut av skyggen','Spill bort fra presset','Første touch i rom'],
+  v:'De tre kan score i ett lite mål når de vinner ballen.',
+  d:['c 20 8','c 80 8','c 20 56','c 80 56','r 30 16','r 70 16','r 74 46','r 28 46','r 50 34','b 46 22','b 58 38','b 40 40','o 32 18','a 30 16 68 16','a 70 16 50 32'] },
+];
 
-  const DAGNAVN = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'];
-  const MND = {jan:0,feb:1,mar:2,apr:3,mai:4,jun:5,jul:6,aug:7,sep:8,okt:9,nov:10,des:11};
-  const MNDKORT = ['jan','feb','mar','apr','mai','jun','jul','aug','sep','okt','nov','des'];
+// Månedsplan – følger NFFs hovedtemaer
+const TEMA = ['Sjef over ballen','Spille seg framover','Komme til avslutning','Vinne ball','Hindre avslutning','Keeper'];
+const MND = [
+  { navn:'januar',   t:['Spille seg framover','Sjef over ballen'],  tittel:'Spill deg framover', tekst:'Pasning, mottak og å finne ledig rom.' },
+  { navn:'februar',  t:['Komme til avslutning','Sjef over ballen'], tittel:'Avslutning og skudd', tekst:'Mange skudd, avslutning etter dribling og vegg.' },
+  { navn:'mars',     t:['Spille seg framover','Komme til avslutning'], tittel:'Klar for sesong', tekst:'Mer spill og samspill før serien starter.' },
+  { navn:'april',    t:['Komme til avslutning','Spille seg framover'], tittel:'Komme til avslutning', tekst:'Fra ballvinning til mål – fart og retning mot mål.' },
+  { navn:'mai',      t:['Spille seg framover','Hindre avslutning'], tittel:'Spill framover', tekst:'Bredde, dybde og pasninger som bryter linjer.' },
+  { navn:'juni',     t:['Vinne ball','Hindre avslutning'],          tittel:'Vinn ballen', tekst:'Press, 1 mot 1 og gjenvinning.' },
+  { navn:'juli',     t:['Sjef over ballen','Komme til avslutning'], tittel:'Sommerlek', tekst:'Sommerpause – lek, fotballtennis og mye spill.' },
+  { navn:'august',   t:['Spille seg framover','Vinne ball'],        tittel:'Oppstart høst', tekst:'Kom i gang igjen med spill og pasningsflyt.' },
+  { navn:'september',t:['Hindre avslutning','Vinne ball'],          tittel:'Hindre mål', tekst:'Forsvar sammen – press og sikring.' },
+  { navn:'oktober',  t:['Komme til avslutning','Hindre avslutning'], tittel:'Avslutt sesongen med mål', tekst:'Avslutninger og kampnære spill.' },
+  { navn:'november', t:['Sjef over ballen','Spille seg framover'],  tittel:'Sjef over ballen', tekst:'Ballkontroll, koordinasjon og mange touch.' },
+  { navn:'desember', t:['Sjef over ballen','Vinne ball'],           tittel:'1 mot 1 og finter', tekst:'Tør å utfordre – mye dribling, gjerne inne.' },
+];
+const ALDER = [
+  { id:'6-7', navn:'6–7 år' }, { id:'8-9', navn:'8–9 år' }, { id:'10-12', navn:'10–12 år' },
+  { id:'13-16', navn:'13–16 år' }, { id:'keeper', navn:'Keeper' },
+];
 
-  const q = new URLSearchParams(location.search);
-  const state = {
-    visning: ['uke', 'dag', 'klubbrom'].includes(q.get('visning')) ? q.get('visning') : 'dag',
-    lag: q.get('lag') || '',
-    anlegg: q.get('anlegg') || '',
-    frem: 0,            // antall uker fremover
-    dagIndex: null,     // 0–6 i uka
-    uker: {},           // cache: frem -> data | {ikke:true}
-    maksFrem: 12,
+function fase(m) { // m = 0–11
+  if (m >= 10 || m <= 2) return { id:'off', navn:'Off-season', periode:'november–mars', kl:'off',
+    tekst:'Vi bygger grunnmuren: mange touch, teknikk, koordinasjon og spill inne.' };
+  if (m === 6) return { id:'sesong', navn:'Sommerpause', periode:'juli', kl:'pause',
+    tekst:'Fotballglede! Lek, fotballtennis og spill for dem som trener i ferien.' };
+  return { id:'sesong', navn:'I sesong', periode:'april–juni og august–oktober', kl:'inn',
+    tekst:'Kampnær trening: tema fra kampene, spill og avslutninger.' };
+}
+
+// Gir litt variasjon fra måned til måned
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+function topp5(alder, m, aar) {
+  const plan = MND[m], f = fase(m).id;
+  const liste = OV.filter(o => o.a.includes(alder));
+  const score = o => {
+    let s = 0;
+    if (alder === 'keeper') s += o.f.includes(f) ? 6 : 0;
+    else { if (o.t === plan.t[0]) s += 10; else if (o.t === plan.t[1]) s += 6; if (o.f.includes(f)) s += 4; }
+    if (m === 6 && o.r === 'spill') s += 8;
+    s += hash(o.id + aar + '-' + m) % 4;
+    return s;
   };
+  return liste.map(o => ({ o, s: score(o) })).sort((x, y) => y.s - x.s).slice(0, 5).map(x => x.o);
+}
 
-  const $ = id => document.getElementById(id);
-
-  // ---------- Tolking av SB2-siden ----------
-  const ren = s => (s || '').replace(/ /g, ' ').replace(/[ \t]+/g, ' ').trim();
-
-  function erRod(el) {
-    const st = (el.getAttribute && el.getAttribute('style')) || '';
-    if (/(^|;)\s*color\s*:\s*(#f00\b|#ff0000|red\b|rgb\(\s*255\s*,\s*0\s*,\s*0)/i.test(st)) return true;
-    const fc = el.getAttribute && el.getAttribute('color');
-    if (fc && /^(#?f00|#?ff0000|red)$/i.test(fc.trim())) return true;
-    const kl = (el.className && typeof el.className === 'string') ? el.className : '';
-    return /\b(kamp|match|fixed|red)\b/i.test(kl) && !/bg|background/i.test(kl);
-  }
-
-  // Gjør en celle om til tekst + info om rød tekst og lenker
-  function cellTekst(celle) {
-    let tekst = '';
-    const rode = [], lenker = [];
-    (function gaa(n, rod) {
-      if (n.nodeType === 3) {
-        const t = n.nodeValue.replace(/ /g, ' ');
-        if (rod && t.trim()) rode.push([tekst.length, tekst.length + t.length]);
-        tekst += t; return;
-      }
-      if (n.nodeType !== 1) return;
-      const tag = n.tagName;
-      if (tag === 'BR') { tekst += '\n'; return; }
-      if (tag === 'SCRIPT' || tag === 'STYLE') return;
-      const r = rod || erRod(n);
-      if (tag === 'A' && n.getAttribute('href')) lenker.push([tekst.length, n.getAttribute('href')]);
-      const blokk = /^(DIV|P|TR|LI|TABLE|H\d)$/.test(tag);
-      if (blokk) tekst += '\n';
-      n.childNodes.forEach(c => gaa(c, r));
-      if (blokk) tekst += '\n';
-    })(celle, false);
-    return { tekst, rode, lenker };
-  }
-
-  function lagDato(dagTall, mndNavn, aar, uke) {
-    const m = MND[mndNavn.slice(0,3).toLowerCase()];
-    if (m === undefined) return null;
-    let y = aar;
-    if (uke >= 50 && m === 0) y = aar + 1;
-    if (uke === 1 && m === 11) y = aar - 1;
-    return new Date(y, m, dagTall);
-  }
-
-  function parseSB2(html) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const alt = ren(doc.body ? doc.body.textContent : '');
-    const wm = alt.match(/Uke\s*nr\.?\s*(\d+)\s*,?\s*(\d{4})?/i);
-    const uke = wm ? +wm[1] : null;
-    const aar = wm && wm[2] ? +wm[2] : new Date().getFullYear();
-
-    // Finn raden med ukedagene
-    const dagRe = /^(mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)\s*(\d{1,2})\.?\s*([a-zæøå]+)/i;
-    let tabell = null, hodeRad = null, dagKol = [];
-    for (const tr of doc.querySelectorAll('tr')) {
-      const celler = [...tr.children].filter(c => c.tagName === 'TD' || c.tagName === 'TH');
-      let kol = 0; const funnet = [];
-      for (const c of celler) {
-        const m = ren(c.textContent).match(dagRe);
-        if (m) funnet.push({ kol, dag: DAGNAVN.indexOf(m[1].toLowerCase()), dato: lagDato(+m[2], m[3], aar, uke) });
-        kol += +(c.getAttribute('colspan') || 1);
-      }
-      if (funnet.length >= 5) { tabell = tr.closest('table'); hodeRad = tr; dagKol = funnet; break; }
-    }
-    if (!tabell) throw new Error('Fant ikke ukeoversikten i SB2-dataene.');
-
-    // Én kolonne per ukedag (sorter mandag–søndag, fjern dubletter)
-    const perDag = new Map();
-    dagKol.forEach(d => { if (!perDag.has(d.dag) && d.dato) perDag.set(d.dag, d); });
-    const dager = [...perDag.values()].sort((a, b) => a.dato - b.dato);
-    const kolTilDag = new Map(dager.map(d => [d.kol, d]));
-
-    const rader = [...tabell.querySelectorAll('tr')].filter(r => r.closest('table') === tabell);
-    const start = rader.indexOf(hodeRad) + 1;
-    const baner = [], okter = [];
-    let passiv = false;
-    const tidRe = /(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/g;
-
-    for (let i = start; i < rader.length; i++) {
-      const tr = rader[i];
-      const celler = [...tr.children].filter(c => c.tagName === 'TD' || c.tagName === 'TH');
-      const radTekst = ren(tr.textContent);
-      if (/passive baner/i.test(radTekst) && celler.length <= 2) { passiv = true; continue; }
-      if (/aktive baner/i.test(radTekst) && celler.length <= 2) { passiv = false; continue; }
-      if (celler.length < 3 || passiv) continue;
-
-      // Banenavn = første linje i første celle
-      const forste = cellTekst(celler[0]).tekst.split('\n').map(ren).filter(Boolean);
-      let navn = (forste[0] || '').split(/Adresse:|Kontaktperson:|Anlegg:/i)[0].trim().replace(/\.$/, '');
-      if (!navn || dagRe.test(navn)) continue;
-      const punkt = navn.indexOf('.');
-      const anlegg = punkt > 0 ? navn.slice(0, punkt).trim() : navn;
-      const del = punkt > 0 ? navn.slice(punkt + 1).trim().replace(/\.$/, '') : '';
-      const bane = { id: navn, navn, anlegg, del: del || anlegg };
-      baner.push(bane);
-
-      let kol = 0;
-      for (const c of celler) {
-        const dag = kolTilDag.get(kol);
-        kol += +(c.getAttribute('colspan') || 1);
-        if (!dag) continue;
-        const { tekst, rode, lenker } = cellTekst(c);
-        const treff = [...tekst.matchAll(tidRe)];
-        treff.forEach((m, j) => {
-          const fra = m.index, til = j + 1 < treff.length ? treff[j + 1].index : tekst.length;
-          const bit = tekst.slice(fra, til);
-          const s = +m[1] * 60 + +m[2], e = +m[3] * 60 + +m[4];
-          if (!(e > s)) return;
-          const linjer = bit.split('\n').map(ren).filter(Boolean);
-          let lag = (bit.match(/Lagnavn:\s*([^\n]+)/i) || [])[1];
-          lag = lag ? ren(lag.split(/\s(?:Bane|Anlegg|Adresse|Kontaktperson):/i)[0]) : '';
-          if (!lag) lag = ren((linjer[0] || '').replace(m[0], '')) || (linjer[1] || 'Booket');
-          const ekstra = linjer.slice(1).filter(l => !/^Lagnavn:/i.test(l) && !l.endsWith('..') && !/^(Adresse|Kontaktperson):/i.test(l)).map(l => /^Bane:\s*Del$/i.test(l) ? 'Deler banen med andre lag' : l.replace(/^Anlegg:\s*/i, 'Anlegg: '));
-          const rod = rode.some(([a, b]) => a < til && b > fra);
-          const kamp = rod || /\b(kamp|cup|seriekamp|treningskamp)\b/i.test(bit);
-          const lenke = (lenker.find(([p]) => p >= fra && p < til) || [])[1] || '';
-          okter.push({ bane: bane.id, anlegg, banenavn: bane.del, dag: dag.dag, dato: dag.dato, s, e, lag, kamp, ekstra, lenke });
-        });
-      }
-    }
-    return { uke, aar, dager, baner, okter };
-  }
-
-  // ---------- Henting ----------
-  async function hentUke(frem) {
-    if (state.uker[frem]) return state.uker[frem];
-    const r = await fetch(API + (API.includes('?') ? '&' : '?') + 'uke=' + frem, { cache: 'no-store' });
-    const j = await r.json();
-    if (!j.ok) {
-      if (j.grunn === 'ikke-tilgjengelig') { state.uker[frem] = { ikke: true }; state.maksFrem = Math.min(state.maksFrem, frem - 1); return state.uker[frem]; }
-      throw new Error(j.melding || 'Kunne ikke hente data fra SB2.');
-    }
-    const data = parseSB2(j.html);
-    data.hentet = new Date();
-    state.uker[frem] = data;
-    return data;
-  }
-
-  // ---------- Hjelpere ----------
-  const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-  const sammeDag = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  const datoKort = d => `${String(d.getDate()).padStart(2,'0')}. ${MNDKORT[d.getMonth()]} ${d.getFullYear()}`;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-  function filtrer(okter) {
-    return okter.filter(o =>
-      (!state.lag || o.lag === state.lag) &&
-      (!state.anlegg || o.anlegg === state.anlegg));
-  }
-
-  // Legg overlappende økter side om side
-  function plasser(liste) {
-    const sortert = [...liste].sort((a, b) => a.s - b.s || b.e - a.e);
-    let klynge = [], klyngeSlutt = -1;
-    const ferdig = () => {
-      const baner = [];
-      klynge.forEach(o => {
-        let i = baner.findIndex(sl => sl <= o.s);
-        if (i < 0) { i = baner.length; baner.push(0); }
-        baner[i] = o.e; o._lane = i;
-      });
-      klynge.forEach(o => o._lanes = baner.length);
-    };
-    sortert.forEach(o => {
-      if (o.s >= klyngeSlutt && klynge.length) { ferdig(); klynge = []; }
-      klynge.push(o); klyngeSlutt = Math.max(klyngeSlutt, o.e);
-    });
-    if (klynge.length) ferdig();
-    return sortert;
-  }
-
-  function tidsrom(okter) {
-    let s = MIN_START, e = MIN_SLUTT;
-    okter.forEach(o => { s = Math.min(s, o.s); e = Math.max(e, o.e); });
-    return [Math.floor(s / 60) * 60, Math.ceil(e / 60) * 60];
-  }
-
-  function fyllValg(data) {
-    const lag = [...new Set(Object.values(state.uker).flatMap(u => u.okter ? u.okter.map(o => o.lag) : []))].sort((a, b) => a.localeCompare(b, 'no'));
-    const anlegg = [...new Set(data.baner.map(b => b.anlegg))];
-    const sett = (sel, verdier, alle) => {
-      const v = sel.value || (sel.id === 'velgLag' ? state.lag : state.anlegg);
-      sel.innerHTML = `<option value="">${alle}</option>` + verdier.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
-    };
-    sett($('velgLag'), lag, 'Alle lag');
-    sett($('velgAnlegg'), anlegg, 'Alle anlegg');
-  }
-
-  // ---------- Tegning ----------
-  function tidsKolonne(s, e) {
-    let h = '';
-    for (let m = s; m < e; m += 30) h += `<div class="tid${m % 60 === 0 ? ' hel' : ''}">${m === s ? '' : hhmm(m)}</div>`;
-    return `<div class="tidkol">${h}</div>`;
-  }
-  function linjer(s, e) {
-    let h = '';
-    for (let m = s; m < e; m += 30) h += `<div class="linje${(m + 30) % 60 === 0 ? ' hel' : ''}"></div>`;
-    return h;
-  }
-  function oktHtml(o, s, visBane) {
-    const slot = 40;
-    const top = (o.s - s) / 30 * slot, h = Math.max(22, (o.e - o.s) / 30 * slot - 3);
-    const b = 100 / o._lanes;
-    const idx = alleOkter.push(o) - 1;
-    const kl = o.kamp ? ' kamp' : o.stengt ? ' stengt' : o.bane === KLUBBROM ? ' klubb' : o.egen ? ' egen' : '';
-    return `<div class="okt${kl}" data-i="${idx}" style="top:${top + 1}px;height:${h}px;left:calc(${o._lane * b}% + 3px);width:calc(${b}% - 6px)" title="${esc(hhmm(o.s) + '–' + hhmm(o.e) + ' ' + o.lag)}">
-      <b>${esc(o.lag)}${o.kamp ? '<span class="merke">KAMP</span>' : ''}${o.stengt ? '<span class="merke graa">STENGT</span>' : ''}</b>
-      <span>${hhmm(o.s)}–${hhmm(o.e)}${visBane ? ' · ' + esc(o.anlegg === o.banenavn ? o.anlegg : o.anlegg + ' ' + o.banenavn) : ''}</span>
-    </div>`;
-  }
-  function naaLinje(s, e) {
-    const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
-    if (m < s || m > e) return '';
-    return (m - s) / 30 * 40;
-  }
-
-  let alleOkter = [];
-
-  // ---------- Egne bookinger (klubbrom + overstyring) ----------
-  const KLUBBROM = 'Klubbrom';
-  const TYPER = { trening: 'Trening', kamp: 'Kamp', mote: 'Møte', stengt: 'Stengt / avlyst', annet: 'Annet' };
-  let egne = [];
-  const tilIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const fraIso = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
-  const tilMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-
-  async function hentEgne() {
-    try {
-      const r = await fetch('/api/egne', { cache: 'no-store' });
-      const j = await r.json();
-      egne = Array.isArray(j.bookinger) ? j.bookinger : [];
-    } catch { egne = []; }
-  }
-
-  function delAvBane(id) {
-    const punkt = id.indexOf('.');
-    return punkt > 0 ? { anlegg: id.slice(0, punkt).trim(), del: id.slice(punkt + 1).trim().replace(/\.$/, '') || id } : { anlegg: id, del: id };
-  }
-
-  // Slår sammen SB2 og egne bookinger for uka
-  function kombiner(data) {
-    const baner = [...data.baner];
-    if (!baner.some(b => b.id === KLUBBROM)) baner.push({ id: KLUBBROM, navn: KLUBBROM, anlegg: KLUBBROM, del: KLUBBROM });
-    // Klubbrom alltid sist
-    baner.sort((a, b) => (a.id === KLUBBROM) - (b.id === KLUBBROM));
-    const mine = [];
-    egne.forEach(b => {
-      const dato = fraIso(b.dato);
-      const dag = data.dager.find(d => sammeDag(d.dato, dato));
-      if (!dag) return;
-      let bane = baner.find(x => x.id === b.bane);
-      if (!bane) { const d = delAvBane(b.bane); bane = { id: b.bane, navn: b.bane, anlegg: d.anlegg, del: d.del }; baner.splice(baner.length - 1, 0, bane); }
-      mine.push({ egen: true, id: b.id, type: b.type, notat: b.notat || '', overstyrer: !!b.overstyrer,
-        bane: bane.id, anlegg: bane.anlegg, banenavn: bane.del, dag: dag.dag, dato: dag.dato,
-        s: b.s, e: b.e, lag: b.lag || TYPER[b.type] || 'Booket', kamp: b.type === 'kamp', stengt: b.type === 'stengt', ekstra: b.notat ? [b.notat] : [] });
-    });
-    // Overstyring: skjul SB2-økter på samme bane og tid
-    const sb2 = data.okter.filter(o => !mine.some(m => (m.overstyrer || m.stengt) && m.bane === o.bane && m.dag === o.dag && m.s < o.e && m.e > o.s));
-    return { ...data, baner, okter: [...sb2, ...mine] };
-  }
-
-  function tegnDag(data) {
-    const dag = data.dager[state.dagIndex];
-    const dagensOkter = filtrer(data.okter).filter(o => o.dag === dag.dag);
-    // Vis baner som er i bruk denne uka (og passer filteret) + alltid klubbrom
-    const brukt = new Set(filtrer(data.okter).map(o => o.bane));
-    const baner = data.baner.filter(b => brukt.has(b.id) || (b.id === KLUBBROM && (!state.anlegg || state.anlegg === KLUBBROM)));
-    if (!baner.length) return `<div class="tom">Ingen treninger eller kamper ${state.lag ? 'for ' + esc(state.lag) + ' ' : ''}denne uka.</div>`;
-    const [s, e] = tidsrom(dagensOkter.length ? dagensOkter : filtrer(data.okter));
-    tegnDag._s = s;
-
-    const kolonner = `var(--timew) repeat(${baner.length}, minmax(var(--colw), 1fr))`;
-    let anleggRad = '', i = 0;
-    while (i < baner.length) {
-      let j = i; while (j + 1 < baner.length && baner[j + 1].anlegg === baner[i].anlegg) j++;
-      anleggRad += `<div class="hcelle anlegg${baner[i].id === KLUBBROM ? ' klubb' : ''}" style="grid-column:span ${j - i + 1}">${esc(baner[i].anlegg)}</div>`;
-      i = j + 1;
-    }
-    const baneRad = baner.map(b => `<div class="hcelle rad2${b.id === KLUBBROM ? ' klubb' : ''}">${esc(b.id === KLUBBROM ? 'Møterom' : b.del)}</div>`).join('');
-
-    const kropp = baner.map(b => {
-      const liste = plasser(dagensOkter.filter(o => o.bane === b.id));
-      return `<div class="kol ledig${b.id === KLUBBROM ? ' klubbkol' : ''}" data-bane="${esc(b.id)}">${linjer(s, e)}${liste.map(o => oktHtml(o, s, false)).join('')}</div>`;
-    }).join('');
-
-    const idag = sammeDag(dag.dato, new Date());
-    const nt = idag ? naaLinje(s, e) : '';
-    return `<div class="rutenett" style="grid-template-columns:${kolonner}">
-      <div class="tidhode" style="grid-row:span 2">TID</div>
-      ${anleggRad}${baneRad}
-      ${tidsKolonne(s, e)}${kropp}
-      ${nt !== '' ? `<div class="naa" style="top:var(--hoyde-hode);transform:translateY(${nt}px);grid-column:1/-1"></div>` : ''}
-    </div>`;
-  }
-
-  function ukekort(o, idag, naaMin, visSted) {
-    const idx = alleOkter.push(o) - 1;
-    const ferdig = idag && o.e < naaMin;
-    const kl = o.kamp ? ' kamp' : o.stengt ? ' stengt' : o.bane === KLUBBROM ? ' klubb' : o.egen ? ' egen' : '';
-    return `<div class="ukekort${kl}${ferdig ? ' ferdig' : ''}" data-i="${idx}">
-      <div class="kl">${hhmm(o.s)}–${hhmm(o.e)}${o.kamp ? '<span class="merke">KAMP</span>' : ''}${o.stengt ? '<span class="merke graa">STENGT</span>' : ''}</div>
-      <div class="lag">${esc(o.lag)}</div>
-      ${visSted ? `<div class="sted">${esc(o.anlegg === o.banenavn ? o.anlegg : o.anlegg + ' · ' + o.banenavn)}</div>` : ''}
-      ${!visSted && o.notat ? `<div class="sted">${esc(o.notat)}</div>` : ''}
-    </div>`;
-  }
-
-  function tegnUke(data, kunKlubbrom) {
-    const okter = kunKlubbrom ? data.okter.filter(o => o.bane === KLUBBROM) : filtrer(data.okter);
-    const n = new Date(), naaMin = n.getHours() * 60 + n.getMinutes();
-    const kolonner = data.dager.map(d => {
-      const idag = sammeDag(d.dato, n);
-      const liste = okter.filter(o => o.dag === d.dag).sort((x, y) => x.s - y.s || x.anlegg.localeCompare(y.anlegg));
-      const kort = liste.map(o => ukekort(o, idag, naaMin, !kunKlubbrom)).join('') || `<div class="ingen">${kunKlubbrom ? 'Klubbrommet er ledig' : 'Ingen aktivitet'}</div>`;
-      return `<div class="ukedag${idag ? ' idag' : ''}">
-        <div class="ukehode">${DAGNAVN[d.dag][0].toUpperCase() + DAGNAVN[d.dag].slice(1)}<small>${d.dato.getDate()}. ${MNDKORT[d.dato.getMonth()]}${idag ? ' · i dag' : ''}</small></div>
-        <div class="ukeliste">${kort}<button class="nyknapp" data-dato="${tilIso(d.dato)}" data-bane="${kunKlubbrom ? KLUBBROM : ''}">+ ${kunKlubbrom ? 'Book klubbrommet' : 'Legg til'}</button></div>
-      </div>`;
-    }).join('');
-    return `<div class="uke${kunKlubbrom ? ' klubbuke' : ''}">${kolonner}</div>`;
-  }
-
-  function visMelding(t) { const m = $('melding'); m.textContent = t || ''; m.style.display = t ? 'block' : 'none'; }
-
-  async function tegn() {
-    const wrap = $('wrap');
-    let data;
-    try {
-      data = await hentUke(state.frem);
-    } catch (err) {
-      wrap.innerHTML = `<div class="tom">Klarte ikke å hente banekalenderen akkurat nå.<br><small>${esc(err.message)}</small></div>`;
-      $('undertittel').textContent = 'Ikke tilgjengelig';
-      return;
-    }
-    if (data.ikke) {
-      state.frem = Math.max(0, state.frem - 1);
-      if (state.visning === 'dag') state.dagIndex = 6;
-      visMelding('Du kan ikke bla lenger frem.');
-      return tegn();
-    }
-    if (state.dagIndex === null) {
-      const i = data.dager.findIndex(d => sammeDag(d.dato, new Date()));
-      state.dagIndex = i >= 0 ? i : 0;
-    }
-    state.dagIndex = Math.max(0, Math.min(data.dager.length - 1, state.dagIndex));
-    fyllValg(data);
-    alleOkter = [];
-    const alt = kombiner(data);
-    state.sisteBaner = alt.baner;
-
-    const dag = data.dager[state.dagIndex];
-    if (state.visning === 'dag') {
-      $('datoTekst').textContent = datoKort(dag.dato);
-      $('undertittel').textContent = DAGNAVN[dag.dag] + ' · uke ' + data.uke;
-      wrap.innerHTML = tegnDag(alt);
-    } else {
-      const a = data.dager[0].dato, b = data.dager[data.dager.length - 1].dato;
-      $('datoTekst').textContent = 'Uke ' + data.uke;
-      $('undertittel').textContent = (state.visning === 'klubbrom' ? 'Klubbrom · ' : '') + `${a.getDate()}. ${MNDKORT[a.getMonth()]} – ${b.getDate()}. ${MNDKORT[b.getMonth()]} ${b.getFullYear()}`;
-      wrap.innerHTML = tegnUke(alt, state.visning === 'klubbrom');
-    }
-    const r = wrap.querySelector('.rutenett');
-    if (r) {
-      const hodeH = [...r.querySelectorAll('.hcelle, .tidhode')].reduce((m, el) => Math.max(m, el.offsetTop + el.offsetHeight), 0);
-      r.style.setProperty('--hoyde-hode', hodeH + 'px');
-      const tidkol = r.querySelector('.tidkol');
-      const naa = r.querySelector('.naa');
-      if (naa && tidkol) {
-        const merke = document.createElement('div');
-        merke.className = 'naa-merke'; merke.textContent = 'Nå';
-        merke.style.top = (hodeH + parseFloat(naa.style.transform.match(/[\d.]+/)[0])) + 'px';
-        r.appendChild(merke);
-        if (!tegn._scrollet) { wrap.scrollTop = Math.max(0, parseFloat(naa.style.transform.match(/[\d.]+/)[0]) - 120); tegn._scrollet = true; }
-      }
-    }
-    ['dag', 'uke', 'klubbrom'].forEach(v => $('vis' + v[0].toUpperCase() + v.slice(1)).classList.toggle('aktiv', state.visning === v));
-    const ukeAktig = state.visning !== 'dag';
-    $('forrige').disabled = state.frem === 0 && (ukeAktig || state.dagIndex === 0);
-    $('neste').disabled = state.frem >= state.maksFrem && (ukeAktig || state.dagIndex === data.dager.length - 1);
-    $('logginn').textContent = state.passord ? '🔓 Styret (logg ut)' : '🔒 Styret';
-    $('oppdatert').textContent = 'Oppdatert ' + hhmm(data.hentet.getHours() * 60 + data.hentet.getMinutes()) + ' · Kilde: SB2 + styret';
-  }
-
-  // ---------- Knapper ----------
-  async function flytt(retning) {
-    visMelding('');
-    const data = state.uker[state.frem];
-    if (state.visning !== 'dag') {
-      state.frem = Math.max(0, state.frem + retning);
-    } else {
-      const ny = state.dagIndex + retning;
-      if (ny < 0) { if (state.frem > 0) { state.frem--; state.dagIndex = 6; } }
-      else if (data && ny >= data.dager.length) { state.frem++; state.dagIndex = 0; }
-      else state.dagIndex = ny;
-    }
-    tegn();
-  }
-  $('forrige').onclick = () => flytt(-1);
-  $('neste').onclick = () => flytt(1);
-  $('idag').onclick = () => { state.frem = 0; state.dagIndex = null; visMelding(''); tegn._scrollet = false; tegn(); };
-  $('visDag').onclick = () => { state.visning = 'dag'; tegn(); };
-  $('visUke').onclick = () => { state.visning = 'uke'; tegn(); };
-  $('visKlubbrom').onclick = () => { state.visning = 'klubbrom'; tegn(); };
-  $('velgLag').onchange = e => { state.lag = e.target.value; tegn(); };
-  $('velgAnlegg').onchange = e => { state.anlegg = e.target.value; tegn(); };
-
-  // ---------- Vinduer ----------
-  const vis = id => $(id).style.display = 'flex';
-  const skjul = id => $(id).style.display = 'none';
-  ['popupBak', 'loginBak', 'skjemaBak'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id) skjul(id); }));
-  $('pLukk').onclick = () => skjul('popupBak');
-
-  // Passord: spør først, husk så lenge fanen er åpen
-  let etterLogin = null;
-  function medPassord(fn) {
-    if (state.passord) return fn();
-    etterLogin = fn;
-    $('lPassord').value = ''; $('lFeil').textContent = '';
-    vis('loginBak'); setTimeout(() => $('lPassord').focus(), 50);
-  }
-  async function sjekkPassord() {
-    const pw = $('lPassord').value;
-    $('lFeil').textContent = 'Sjekker …';
-    try {
-      const r = await fetch('/api/egne', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ handling: 'sjekk', passord: pw }) });
-      const j = await r.json();
-      if (!j.ok) { $('lFeil').textContent = j.melding || 'Feil passord.'; return; }
-      state.passord = pw;
-      try { sessionStorage.setItem('bk_pw', pw); } catch {}
-      skjul('loginBak'); tegn();
-      const fn = etterLogin; etterLogin = null; if (fn) fn();
-    } catch { $('lFeil').textContent = 'Fikk ikke kontakt. Prøv igjen.'; }
-  }
-  $('lOk').onclick = sjekkPassord;
-  $('lPassord').onkeydown = e => { if (e.key === 'Enter') sjekkPassord(); };
-  $('lAvbryt').onclick = () => { etterLogin = null; skjul('loginBak'); };
-  $('logginn').onclick = () => {
-    if (state.passord) { state.passord = ''; try { sessionStorage.removeItem('bk_pw'); } catch {} tegn(); }
-    else medPassord(() => {});
+function maanedensOkt(alder, m, aar) {
+  const plan = MND[m], f = fase(m).id;
+  const liste = OV.filter(o => o.a.includes(alder));
+  const velg = (rolle, unntatt = []) => {
+    const k = liste.filter(o => o.r === rolle && !unntatt.includes(o.id));
+    const sc = o => (o.t === plan.t[0] ? 10 : o.t === plan.t[1] ? 6 : 0) + (o.f.includes(f) ? 4 : 0) + hash(o.id + aar + m) % 5;
+    return k.sort((a, b) => sc(b) - sc(a))[0];
   };
+  const opp = velg('oppvarming');
+  const h1 = velg('hoved');
+  const h2 = velg('hoved', [h1 && h1.id]);
+  const sp = velg('spill');
+  const deler = [['Oppvarming', opp, 10], ['Hoveddel 1', h1, 15], ['Hoveddel 2', h2, 15], ['Spill', sp, alder === '6-7' ? 20 : 20]].filter(d => d[1]);
+  const navnAlder = ALDER.find(a => a.id === alder).navn;
+  return { id: 'okt-' + alder + '-' + m, alder, navn: `${navnAlder} – ${plan.tittel}`, tema: plan.t[0], deler,
+    total: deler.reduce((s, d) => s + d[2], 0) };
+}
 
-  // Skjema for ny / endre booking
-  function aapneSkjema(f) {
-    const baner = (state.sisteBaner || []).map(b => b.id);
-    if (!baner.includes(KLUBBROM)) baner.push(KLUBBROM);
-    if (f.bane && !baner.includes(f.bane)) baner.push(f.bane);
-    $('fBane').innerHTML = baner.map(b => `<option value="${esc(b)}"${b === f.bane ? ' selected' : ''}>${esc(b)}</option>`).join('');
-    $('fTittel').textContent = f.id ? 'Endre booking' : (f.overstyrer ? 'Overstyr SB2-økt' : 'Ny booking');
-    $('fDato').value = f.dato; $('fFra').value = f.fra; $('fTil').value = f.til;
-    $('fType').value = f.type || (f.bane === KLUBBROM ? 'mote' : 'trening');
-    $('fLag').value = f.lag || ''; $('fNotat').value = f.notat || '';
-    $('fOverstyr').checked = !!f.overstyrer;
-    $('fOverstyrRad').style.display = f.bane === KLUBBROM ? 'none' : '';
-    $('fSlett').style.display = f.id ? '' : 'none';
-    $('fFeil').textContent = '';
-    $('skjema').dataset.id = f.id || '';
-    vis('skjemaBak');
-  }
-  $('fBane').onchange = () => { $('fOverstyrRad').style.display = $('fBane').value === KLUBBROM ? 'none' : ''; };
-  $('fAvbryt').onclick = () => skjul('skjemaBak');
-
-  async function send(body) {
-    const r = await fetch('/api/egne', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, passord: state.passord }) });
-    const j = await r.json();
-    if (r.status === 401) { state.passord = ''; try { sessionStorage.removeItem('bk_pw'); } catch {} }
-    if (!j.ok) throw new Error(j.melding || 'Noe gikk galt.');
-    egne = j.bookinger || egne;
-  }
-  $('fLagre').onclick = async () => {
-    const b = { id: $('skjema').dataset.id || undefined, dato: $('fDato').value, s: tilMin($('fFra').value || '0:0'), e: tilMin($('fTil').value || '0:0'),
-      bane: $('fBane').value, type: $('fType').value, lag: $('fLag').value.trim(), notat: $('fNotat').value.trim(),
-      overstyrer: $('fBane').value !== KLUBBROM && $('fOverstyr').checked };
-    if (!b.dato) return $('fFeil').textContent = 'Velg dato.';
-    if (!(b.e > b.s)) return $('fFeil').textContent = 'Sluttid må være etter starttid.';
-    if (!b.lag && b.type !== 'stengt') return $('fFeil').textContent = 'Skriv hvem som har booket (lag eller navn).';
-    const kollisjon = egne.find(x => x.id !== b.id && x.bane === b.bane && x.dato === b.dato && x.s < b.e && x.e > b.s);
-    if (kollisjon && !confirm(`Det ligger allerede en booking her (${hhmm(kollisjon.s)}–${hhmm(kollisjon.e)} ${kollisjon.lag || ''}). Lagre likevel?`)) return;
-    $('fFeil').textContent = 'Lagrer …';
-    try { await send({ handling: 'lagre', booking: b }); skjul('skjemaBak'); tegn(); }
-    catch (err) { $('fFeil').textContent = err.message; }
-  };
-  $('fSlett').onclick = async () => {
-    if (!confirm('Slette denne bookingen? Dette kan ikke angres.')) return;
-    try { await send({ handling: 'slett', id: $('skjema').dataset.id }); skjul('skjemaBak'); tegn(); }
-    catch (err) { $('fFeil').textContent = err.message; }
-  };
-
-  // ---------- Klikk i kalenderen ----------
-  $('wrap').addEventListener('click', e => {
-    // "+ Legg til" i ukevisning
-    const ny = e.target.closest('.nyknapp');
-    if (ny) {
-      return medPassord(() => aapneSkjema({ dato: ny.dataset.dato, fra: '17:00', til: '18:00', bane: ny.dataset.bane || KLUBBROM }));
+// ============ TEGNING AV BANE ============
+function svg(spec, stor) {
+  const W = 100, H = 64;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs>
+    <marker id="pil${stor ? 'S' : ''}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1e293b"/></marker>
+    <marker id="pilR${stor ? 'S' : ''}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c8102e"/></marker>
+  </defs>
+  <rect width="100" height="64" fill="#e9f3ea"/>
+  ${[0,1,2,3,4].map(i => `<rect x="${i*20}" y="0" width="10" height="64" fill="#e2efe3"/>`).join('')}
+  <rect x="2" y="2" width="96" height="60" fill="none" stroke="#fff" stroke-width=".6"/>`;
+  const sfx = stor ? 'S' : '';
+  const lag = [];
+  spec.forEach(l => {
+    const p = l.split(' '), k = p[0], n = p.slice(1).map(Number);
+    if (k === 'c') lag.push([0, `<path d="M${n[0]-1.6} ${n[1]+1.3} L${n[0]} ${n[1]-1.6} L${n[0]+1.6} ${n[1]+1.3} Z" fill="#f59e0b" stroke="#b45309" stroke-width=".3"/>`]);
+    if (k === 'g') {
+      const [x, y, w] = n, dir = p[4];
+      if (dir === 'u' || dir === 'd') lag.push([0, `<rect x="${x - w/2}" y="${y - 1.2}" width="${w}" height="2.4" fill="#fff" stroke="#334155" stroke-width=".5"/>`]);
+      else lag.push([0, `<rect x="${x - 1.2}" y="${y - w/2}" width="2.4" height="${w}" fill="#fff" stroke="#334155" stroke-width=".5"/>`]);
     }
-    const el = e.target.closest('.okt, .ukekort');
-    if (!el) {
-      // Ledig tid i dagsvisning
-      const kol = e.target.closest('.kol.ledig'); if (!kol) return;
-      const y = e.clientY - kol.getBoundingClientRect().top;
-      const start = tegnDag._s + Math.floor(y / 40) * 30;
-      const dag = state.uker[state.frem].dager[state.dagIndex];
-      return medPassord(() => aapneSkjema({ dato: tilIso(dag.dato), fra: hhmm(start), til: hhmm(start + 60), bane: kol.dataset.bane }));
+    if (k === 'a') lag.push([1, `<line x1="${n[0]}" y1="${n[1]}" x2="${n[2]}" y2="${n[3]}" stroke="#1e293b" stroke-width=".6" marker-end="url(#pil${sfx})"/>`]);
+    if (k === 'l') lag.push([1, `<line x1="${n[0]}" y1="${n[1]}" x2="${n[2]}" y2="${n[3]}" stroke="#c8102e" stroke-width=".6" stroke-dasharray="1.6 1.2" marker-end="url(#pilR${sfx})"/>`]);
+    if (k === 'd') {
+      const [x1, y1, x2, y2] = n, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const ox = -dy / len * 2.2, oy = dx / len * 2.2;
+      lag.push([1, `<path d="M${x1} ${y1} Q${(x1+mx)/2+ox} ${(y1+my)/2+oy} ${mx} ${my} T${x2} ${y2}" fill="none" stroke="#1e293b" stroke-width=".6" stroke-dasharray=".8 .8" marker-end="url(#pil${sfx})"/>`]);
     }
-    const o = alleOkter[+el.dataset.i]; if (!o) return;
-    $('pTittel').textContent = o.lag;
-    const d = o.dato;
-    const type = o.egen ? (TYPER[o.type] || 'Booking') : (o.kamp ? 'Kamp' : 'Trening');
-    $('pInnhold').innerHTML = `
-      <div class="rad"><span>Type</span>${o.kamp ? '<b style="color:var(--kamp)">Kamp</b>' : esc(type)}</div>
-      <div class="rad"><span>Dag</span>${DAGNAVN[o.dag]} ${d.getDate()}. ${MNDKORT[d.getMonth()]}</div>
-      <div class="rad"><span>Tid</span>${hhmm(o.s)}–${hhmm(o.e)}</div>
-      <div class="rad"><span>Sted</span>${esc(o.anlegg)}${o.banenavn !== o.anlegg ? ' · ' + esc(o.banenavn) : ''}</div>
-      ${o.ekstra.length ? `<div class="rad" style="color:var(--muted);font-size:13px">${o.ekstra.map(esc).join('<br>')}</div>` : ''}
-      <div class="rad" style="color:var(--muted);font-size:12px">${o.egen ? (o.overstyrer ? 'Lagt inn av styret – overstyrer SB2' : 'Lagt inn av styret') : 'Fra SB2'}</div>`;
-    $('pEndre').textContent = o.egen ? 'Endre' : 'Endre / overstyr';
-    $('pEndre').onclick = () => {
-      skjul('popupBak');
-      medPassord(() => {
-        if (o.egen) {
-          const b = egne.find(x => x.id === o.id);
-          aapneSkjema({ id: b.id, dato: b.dato, fra: hhmm(b.s), til: hhmm(b.e), bane: b.bane, type: b.type, lag: b.lag, notat: b.notat, overstyrer: b.overstyrer });
-        } else {
-          aapneSkjema({ dato: tilIso(o.dato), fra: hhmm(o.s), til: hhmm(o.e), bane: o.bane, type: o.kamp ? 'kamp' : 'trening', lag: o.lag, overstyrer: true });
-        }
-      });
-    };
-    vis('popupBak');
+    if (k === 'r') lag.push([2, `<circle cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#c8102e" stroke="#fff" stroke-width=".6"/>`]);
+    if (k === 'b') lag.push([2, `<circle cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#0b3d91" stroke="#fff" stroke-width=".6"/>`]);
+    if (k === 'k') lag.push([2, `<circle cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#facc15" stroke="#1e293b" stroke-width=".5"/>`]);
+    if (k === 'o') lag.push([3, `<circle cx="${n[0]}" cy="${n[1]}" r="1.1" fill="#fff" stroke="#1e293b" stroke-width=".4"/>`]);
   });
+  lag.sort((a, b) => a[0] - b[0]).forEach(x => s += x[1]);
+  return s + '</svg>';
+}
 
-  // Oppdater automatisk
-  setInterval(async () => { state.uker = {}; state.maksFrem = 12; await hentEgne(); tegn(); }, OPPDATER_MIN * 60000);
-  setInterval(() => { if (state.uker[state.frem]) tegn(); }, 60000);
+// ============ VISNING ============
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const naa = new Date();
+const state = { fane: 'fremhevet', m: naa.getMonth(), aar: naa.getFullYear(), alder: '8-9', fAlder: '', fType: '', fTema: '' };
+const q = new URLSearchParams(location.search);
+if (q.get('alder')) state.alder = q.get('alder');
 
-  try { state.passord = sessionStorage.getItem('bk_pw') || ''; } catch { state.passord = ''; }
-  hentEgne().then(tegn);
+const kortOvelse = (o, nr) => `
+  <article class="ov" data-ov="${o.id}">
+    <div class="bilde">${svg(o.d)}${nr ? `<span class="nr">${nr}</span>` : ''}</div>
+    <div class="tekst">
+      <span class="tagg">${esc(o.t)}</span><span class="tagg b">${o.a.map(a => ALDER.find(x => x.id === a).navn.replace(' år', '')).join(', ')}${o.a[0] === 'keeper' ? '' : ' år'}</span>
+      <h4>${esc(o.n)}</h4>
+      <p>${esc(o.org)}</p>
+    </div>
+  </article>`;
+
+const kortOkt = (k) => `
+  <article class="okt" data-okt="${k.alder}">
+    <div class="type">📋 Økt</div>
+    <h3>${esc(k.navn)}</h3>
+    <div class="meta">${k.total} min · ${k.deler.length} deler</div>
+  </article>`;
+
+function sesongBanner() {
+  const f = fase(state.m), plan = MND[state.m];
+  return `<div class="sesong ${f.kl}">
+    <div>
+      <span class="merke">${f.navn} · ${f.periode}</span>
+      <h2>${plan.navn[0].toUpperCase() + plan.navn.slice(1)}: ${esc(plan.tittel)}</h2>
+      <p>${esc(plan.tekst)} ${esc(f.tekst)}</p>
+    </div>
+    <div class="mndnav">
+      <button id="mndForrige" aria-label="Forrige måned">‹</button>
+      <button id="mndNaa">Denne måneden</button>
+      <button id="mndNeste" aria-label="Neste måned">›</button>
+    </div>
+  </div>`;
+}
+
+function visFremhevet() {
+  const okter = ['6-7', '8-9', '10-12', '13-16'].map(a => maanedensOkt(a, state.m, state.aar));
+  const topp = topp5(state.alder, state.m, state.aar);
+  const alderNavn = ALDER.find(a => a.id === state.alder).navn;
+  return `
+    <div class="info"><span class="ik">⚽</span><div>Her finner du ferdige økter og øvelser for alle årsklasser i Andebu. Hver måned får vi nye anbefalte økter og en topp 5-liste med de viktigste øvelsene, tilpasset om vi er i sesong eller off-season. Klikk på en økt eller øvelse for å se hele opplegget.</div></div>
+    ${sesongBanner()}
+    <h2 class="seksjon">Månedens anbefalte økter</h2>
+    <div class="kortrad">${okter.map(kortOkt).join('')}</div>
+    <h2 class="seksjon">Månedens topp 5 øvelser</h2>
+    <p class="seksjon-sub">De fem viktigste øvelsene for ${MND[state.m].navn} – velg årsklasse:</p>
+    <div class="aldervalg" id="aldervalg">${ALDER.map(a => `<button data-alder="${a.id}" class="${a.id === state.alder ? 'aktiv' : ''}">${a.navn}</button>`).join('')}</div>
+    <div class="ovelser">${topp.length ? topp.map((o, i) => kortOvelse(o, i + 1)).join('') : `<div class="tom">Ingen øvelser for ${alderNavn} ennå.</div>`}</div>`;
+}
+
+function visListe() {
+  const visOkter = state.fane === 'okter' || (state.fane === 'alle' && state.fType !== 'ovelse');
+  const visOv = state.fane === 'ovelser' || (state.fane === 'alle' && state.fType !== 'okt');
+  let html = '';
+  if (visOkter) {
+    const okter = ALDER.map(a => a.id).filter(a => !state.fAlder || a === state.fAlder).map(a => maanedensOkt(a, state.m, state.aar))
+      .filter(k => !state.fTema || k.tema === state.fTema);
+    html += `<h2 class="seksjon">Økter for ${MND[state.m].navn}</h2><div class="kortrad">${okter.map(kortOkt).join('') || '<div class="tom">Ingen økter passer filteret.</div>'}</div>`;
+  }
+  if (visOv) {
+    const liste = OV.filter(o => (!state.fAlder || o.a.includes(state.fAlder)) && (!state.fTema || o.t === state.fTema));
+    html += `<h2 class="seksjon">Alle øvelser <span style="color:var(--muted);font-size:16px;font-weight:400">(${liste.length})</span></h2><div class="ovelser">${liste.map(o => kortOvelse(o)).join('') || '<div class="tom">Ingen øvelser passer filteret.</div>'}</div>`;
+  }
+  return html;
+}
+
+function tegn() {
+  document.querySelectorAll('#faner button').forEach(b => b.classList.toggle('aktiv', b.dataset.fane === state.fane));
+  $('filter').style.display = state.fane === 'fremhevet' ? 'none' : 'flex';
+  $('fType').style.display = state.fane === 'alle' ? '' : 'none';
+  $('innhold').innerHTML = state.fane === 'fremhevet' ? visFremhevet() : visListe();
+  const knapp = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  knapp('mndForrige', () => { state.m = (state.m + 11) % 12; if (state.m === 11) state.aar--; tegn(); });
+  knapp('mndNeste', () => { state.m = (state.m + 1) % 12; if (state.m === 0) state.aar++; tegn(); });
+  knapp('mndNaa', () => { state.m = naa.getMonth(); state.aar = naa.getFullYear(); tegn(); });
+  sendHoyde();
+}
+
+// ============ POPUP ============
+function aapneOvelse(id, tilbake) {
+  const o = OV.find(x => x.id === id); if (!o) return;
+  $('vindu').innerHTML = `
+    <div class="topp ${o.t === 'Keeper' ? '' : 'rod'}">
+      <div class="liten">Øvelse · ${esc(o.t)}</div>
+      <h2>${esc(o.n)}</h2>
+      <button class="lukk" aria-label="Lukk">×</button>
+    </div>
+    <div class="innhold">
+      ${tilbake ? `<button class="tilbake" data-tilbake="${tilbake}">‹ Tilbake til økta</button>` : ''}
+      <div class="fakta">
+        <span>👥 ${esc(o.sp)}</span><span>⏱ ${o.tid} min</span>
+        <span>🎯 ${o.a.map(a => ALDER.find(x => x.id === a).navn).join(', ')}</span>
+        <span>${o.f.includes('off') && o.f.includes('sesong') ? 'Hele året' : o.f.includes('off') ? 'Off-season' : 'Sesong'}</span>
+      </div>
+      <div class="diagram">${svg(o.d, true)}</div>
+      <div class="forkl"><span><i style="background:#c8102e"></i>Andebu</span><span><i style="background:#0b3d91"></i>Motspiller</span><span><i style="background:#facc15"></i>Keeper / joker</span><span>▲ Kjegle</span><span>— Pasning</span><span>··· Dribling</span><span style="color:#c8102e">- - Løp</span></div>
+      <h3>Organisering</h3><p>${esc(o.org)}</p>
+      <h3>Utstyr</h3><p>${esc(o.ut)}</p>
+      <h3>Slik gjør du</h3><ol>${o.g.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <h3>Hva trener ser etter</h3><ul>${o.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <h3>Variasjon</h3><p>${esc(o.v)}</p>
+    </div>`;
+  vis();
+}
+
+function aapneOkt(alder) {
+  const k = maanedensOkt(alder, state.m, state.aar);
+  const f = fase(state.m);
+  $('vindu').innerHTML = `
+    <div class="topp">
+      <div class="liten">Økt · ${MND[state.m].navn} · ${f.navn}</div>
+      <h2>${esc(k.navn)}</h2>
+      <button class="lukk" aria-label="Lukk">×</button>
+    </div>
+    <div class="innhold">
+      <div class="fakta"><span>⏱ ${k.total} min</span><span>🎯 Hovedtema: ${esc(k.tema)}</span><span>${esc(MND[state.m].tekst)}</span></div>
+      <p style="margin-bottom:14px;color:var(--muted)">Klikk på en del for å se hele øvelsen med tegning.</p>
+      ${k.deler.map(([del, o, min]) => `
+        <div class="steg" data-ov="${o.id}" data-fra="${alder}">
+          <div class="min">${min} min</div>
+          <div><span class="del">${del}</span><b>${esc(o.n)}</b><span style="font-size:13px;color:var(--muted)">${esc(o.t)}</span></div>
+          <span class="pil">›</span>
+        </div>`).join('')}
+      <h3>Tips til økta</h3>
+      <ul><li>Ha baller, kjegler og vester klare før spillerne kommer.</li><li>Lite prat – mye aktivitet. Vis heller enn å forklare lenge.</li><li>Avslutt alltid med spill – det er det de gleder seg mest til.</li></ul>
+    </div>`;
+  vis();
+}
+
+function vis() { $('bak').style.display = 'flex'; $('bak').scrollTop = 0; sendHoyde(); }
+function skjul() { $('bak').style.display = 'none'; }
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('.lukk') || t.id === 'bak') return skjul();
+  const tb = t.closest('[data-tilbake]'); if (tb) return aapneOkt(tb.dataset.tilbake);
+  const fane = t.closest('#faner button'); if (fane) { state.fane = fane.dataset.fane; return tegn(); }
+  const al = t.closest('#aldervalg button'); if (al) { state.alder = al.dataset.alder; return tegn(); }
+  const ov = t.closest('[data-ov]'); if (ov) return aapneOvelse(ov.dataset.ov, ov.dataset.fra);
+  const okt = t.closest('[data-okt]'); if (okt) return aapneOkt(okt.dataset.okt);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') skjul(); });
+
+// Filtre
+$('fAlder').innerHTML = '<option value="">Alder</option>' + ALDER.map(a => `<option value="${a.id}">${a.navn}</option>`).join('');
+$('fTema').innerHTML = '<option value="">Tema</option>' + TEMA.map(t => `<option>${t}</option>`).join('');
+$('fAlder').onchange = e => { state.fAlder = e.target.value; tegn(); };
+$('fType').onchange = e => { state.fType = e.target.value; tegn(); };
+$('fTema').onchange = e => { state.fTema = e.target.value; tegn(); };
+
+// Lar hjemmesiden tilpasse høyden på iframe (valgfritt)
+function sendHoyde() {
+  try { parent.postMessage({ andebuOvelserHoyde: document.documentElement.scrollHeight }, '*'); } catch {}
+}
+addEventListener('resize', sendHoyde);
+
+if (q.get('ovelse')) setTimeout(() => aapneOvelse(q.get('ovelse')), 0);
+tegn();
 })();
 </script>
 </body>
