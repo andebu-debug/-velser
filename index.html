@@ -89,6 +89,17 @@
   .fakta span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:13px}
   .vindu .diagram{background:#e9f3ea;border-radius:12px;overflow:hidden;margin-bottom:8px}
   .vindu .diagram svg{display:block;width:100%;height:auto}
+  .vindu .diagram{position:relative}
+  .spill{position:absolute;left:12px;bottom:12px;background:var(--rod);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .spill:hover{background:var(--rod-mork)}
+  svg.spiller [data-anim]{opacity:.22}
+  .spill{top:12px;bottom:auto}
+  .undertekst{position:absolute;left:12px;right:12px;bottom:18px;background:rgba(15,23,42,.82);color:#fff;border-radius:10px;padding:9px 13px;font-size:14px;line-height:1.4;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .undertekst.vis{opacity:1;transform:none}
+  .undertekst b{color:#facc15;margin-right:6px}
+  .fremdrift{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.08)}
+  .fremdrift i{display:block;height:100%;width:0;background:var(--rod)}
+  @media (max-width:600px){ .undertekst{font-size:12px;padding:7px 10px;bottom:12px} }
   .forkl{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:16px}
   .forkl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
   .vindu h3{font-size:15px;margin:18px 0 6px;color:var(--bla)}
@@ -101,7 +112,53 @@
   .steg b{display:block;font-size:14px}
   .steg .pil{margin-left:auto;color:var(--muted)}
   .tilbake{background:none;border:0;color:var(--bla);font-weight:600;cursor:pointer;padding:0;margin-bottom:12px;font-size:14px}
-  @media (max-width:600px){ .faner button{padding:10px 10px;font-size:14px} .hero{padding-top:30px} }
+  /* Planlegging av økt */
+  .faner .antall{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--rod);color:#fff;font-size:12px;font-weight:700}
+  .ov .tekst{flex:1;display:flex;flex-direction:column}
+  .ov .tekst p{margin-bottom:12px}
+  .legg{margin-top:auto;width:100%;border:1.5px solid var(--bla);background:#fff;color:var(--bla);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px;cursor:pointer}
+  .legg:hover{background:var(--bla-lys)}
+  .legg.lagt{background:var(--bla);color:#fff}
+  .legg.stor{width:auto;padding:10px 16px;font-size:14px;margin:0 0 16px}
+  .melding{position:absolute;z-index:60;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:500;box-shadow:0 10px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;pointer-events:none}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:28px}
+  .plan label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .plan input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;margin-bottom:18px}
+  .prad{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .prad .pnr{flex:none;width:30px;height:30px;border-radius:8px;background:var(--rod);color:#fff;font-weight:700;display:grid;place-items:center}
+  .prad .pnavn{flex:1;min-width:0;cursor:pointer}
+  .prad .pnavn b{display:block;font-size:15px}
+  .prad .pnavn span{font-size:13px;color:var(--muted)}
+  .prad .pknapper{display:flex;gap:4px;flex:none}
+  .prad .pknapper button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:15px;color:var(--ink)}
+  .prad .pknapper button:hover{background:var(--bla-lys)}
+  .prad .pknapper button:disabled{opacity:.3;cursor:default;background:#fff}
+  .prad .pknapper .fjern{color:var(--rod)}
+  .psum{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--muted);margin:14px 0 18px}
+  .phandling{display:flex;gap:10px;flex-wrap:wrap}
+  .kopier{background:var(--rod);color:#fff;border:0;border-radius:12px;padding:13px 22px;font-weight:700;font-size:16px;cursor:pointer}
+  .kopier:hover{background:var(--rod-mork)}
+  .tomknapp{background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:13px 18px;font-weight:600;cursor:pointer}
+  .ptom{text-align:center;color:var(--muted);padding:26px 10px;font-size:15px;line-height:1.6}
+  .manuell{width:100%;min-height:260px;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.5 monospace;margin-top:12px}
+  #utskrift{display:none}
+  @media print{
+    body{background:#fff}
+    body > *:not(#utskrift){display:none !important}
+    #utskrift{display:block;font-size:12px;color:#1e293b}
+    #utskrift h1{color:#c8102e;font-size:22px;margin:0 0 4px}
+    #utskrift h2{color:#0b3d91;font-size:16px;margin:0 0 2px}
+    #utskrift h2 span{color:#64748b;font-weight:500;font-size:13px}
+    #utskrift .u-sub{color:#64748b;margin:0 0 6px}
+    #utskrift .u-ov{break-inside:avoid;border-top:1px solid #e2e8f0;padding-top:10px;margin-top:12px}
+    #utskrift .u-rad{display:flex;gap:14px;align-items:flex-start}
+    #utskrift .u-bilde{flex:none;width:46%}
+    #utskrift .u-bilde svg{width:100%;height:auto;display:block;border-radius:6px}
+    #utskrift p{margin:0 0 4px}
+    #utskrift ol{margin:0 0 4px;padding-left:18px}
+    @page{margin:14mm}
+  }
+  @media (max-width:600px){ .faner button{padding:10px 10px;font-size:14px} .hero{padding-top:30px} .prad{flex-wrap:wrap} .prad .pknapper{width:100%;justify-content:flex-end} }
 </style>
 </head>
 <body>
@@ -114,6 +171,8 @@
     <button data-fane="alle">Alle</button>
     <button data-fane="okter">Økter</button>
     <button data-fane="ovelser">Øvelser</button>
+    <span class="skille"></span>
+    <button data-fane="plan">📝 Planlegging av økt<span class="antall" id="planAntall">0/5</span></button>
   </nav>
 </section>
 
@@ -144,6 +203,7 @@
 </main>
 <footer>Øvelsene er laget for Andebu IL Fotball og bygger på NFFs fagplaner. Inspirasjon: tiim.no – Norges Fotballforbund.</footer>
 
+<div id="utskrift"></div>
 <div class="bak" id="bak"><div class="vindu" id="vindu"></div></div>
 
 <script>
@@ -468,17 +528,17 @@ function svg(spec, stor) {
       if (dir === 'u' || dir === 'd') lag.push([0, `<rect x="${x - w/2}" y="${y - 1.2}" width="${w}" height="2.4" fill="#fff" stroke="#334155" stroke-width=".5"/>`]);
       else lag.push([0, `<rect x="${x - 1.2}" y="${y - w/2}" width="2.4" height="${w}" fill="#fff" stroke="#334155" stroke-width=".5"/>`]);
     }
-    if (k === 'a') lag.push([1, `<line x1="${n[0]}" y1="${n[1]}" x2="${n[2]}" y2="${n[3]}" stroke="#1e293b" stroke-width=".6" marker-end="url(#pil${sfx})"/>`]);
-    if (k === 'l') lag.push([1, `<line x1="${n[0]}" y1="${n[1]}" x2="${n[2]}" y2="${n[3]}" stroke="#c8102e" stroke-width=".6" stroke-dasharray="1.6 1.2" marker-end="url(#pilR${sfx})"/>`]);
+    if (k === 'a') lag.push([1, `<line data-anim="a" x1="${n[0]}" y1="${n[1]}" x2="${n[2]}" y2="${n[3]}" stroke="#1e293b" stroke-width=".6" marker-end="url(#pil${sfx})"/>`]);
+    if (k === 'l') lag.push([1, `<line data-anim="l" x1="${n[0]}" y1="${n[1]}" x2="${n[2]}" y2="${n[3]}" stroke="#c8102e" stroke-width=".6" stroke-dasharray="1.6 1.2" marker-end="url(#pilR${sfx})"/>`]);
     if (k === 'd') {
       const [x1, y1, x2, y2] = n, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
       const ox = -dy / len * 2.2, oy = dx / len * 2.2;
-      lag.push([1, `<path d="M${x1} ${y1} Q${(x1+mx)/2+ox} ${(y1+my)/2+oy} ${mx} ${my} T${x2} ${y2}" fill="none" stroke="#1e293b" stroke-width=".6" stroke-dasharray=".8 .8" marker-end="url(#pil${sfx})"/>`]);
+      lag.push([1, `<path data-anim="d" d="M${x1} ${y1} Q${(x1+mx)/2+ox} ${(y1+my)/2+oy} ${mx} ${my} T${x2} ${y2}" fill="none" stroke="#1e293b" stroke-width=".6" stroke-dasharray=".8 .8" marker-end="url(#pil${sfx})"/>`]);
     }
-    if (k === 'r') lag.push([2, `<circle cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#c8102e" stroke="#fff" stroke-width=".6"/>`]);
-    if (k === 'b') lag.push([2, `<circle cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#0b3d91" stroke="#fff" stroke-width=".6"/>`]);
-    if (k === 'k') lag.push([2, `<circle cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#facc15" stroke="#1e293b" stroke-width=".5"/>`]);
-    if (k === 'o') lag.push([3, `<circle cx="${n[0]}" cy="${n[1]}" r="1.1" fill="#fff" stroke="#1e293b" stroke-width=".4"/>`]);
+    if (k === 'r') lag.push([2, `<circle data-m="r" cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#c8102e" stroke="#fff" stroke-width=".6"/>`]);
+    if (k === 'b') lag.push([2, `<circle data-m="b" cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#0b3d91" stroke="#fff" stroke-width=".6"/>`]);
+    if (k === 'k') lag.push([2, `<circle data-m="k" cx="${n[0]}" cy="${n[1]}" r="2.4" fill="#facc15" stroke="#1e293b" stroke-width=".5"/>`]);
+    if (k === 'o') lag.push([3, `<circle data-m="o" cx="${n[0]}" cy="${n[1]}" r="1.1" fill="#fff" stroke="#1e293b" stroke-width=".4"/>`]);
   });
   lag.sort((a, b) => a[0] - b[0]).forEach(x => s += x[1]);
   return s + '</svg>';
@@ -496,11 +556,207 @@ const kortOvelse = (o, nr) => `
   <article class="ov" data-ov="${o.id}">
     <div class="bilde">${svg(o.d)}${nr ? `<span class="nr">${nr}</span>` : ''}</div>
     <div class="tekst">
-      <span class="tagg">${esc(o.t)}</span><span class="tagg b">${o.a.map(a => ALDER.find(x => x.id === a).navn.replace(' år', '')).join(', ')}${o.a[0] === 'keeper' ? '' : ' år'}</span>
+      <div><span class="tagg">${esc(o.t)}</span><span class="tagg b">${o.a.map(a => ALDER.find(x => x.id === a).navn.replace(' år', '')).join(', ')}${o.a[0] === 'keeper' ? '' : ' år'}</span></div>
       <h4>${esc(o.n)}</h4>
       <p>${esc(o.org)}</p>
+      ${leggKnapp(o.id)}
     </div>
   </article>`;
+
+// ============ PLANLEGGING AV ØKT ============
+// Lagres bare mens siden er åpen. Lukker eller laster du siden på nytt, er planen borte.
+const MAKS = 5;
+const plan = { liste: [], tittel: '' };
+const iPlan = id => plan.liste.includes(id);
+const leggKnapp = (id, stor) => `<button class="legg${iPlan(id) ? ' lagt' : ''}${stor ? ' stor' : ''}" data-leggtil="${id}">${iPlan(id) ? '✓ Lagt til økt' : '+ Legg til økt'}</button>`;
+
+function visMelding(tekst, y) {
+  document.querySelectorAll('.melding').forEach(m => m.remove());
+  const m = document.createElement('div');
+  m.className = 'melding'; m.textContent = tekst;
+  m.style.top = Math.max(10, (y ?? (scrollY + 80)) - 60) + 'px';
+  document.body.appendChild(m);
+  setTimeout(() => m.remove(), 2600);
+}
+
+function oppdaterPlan() {
+  $('planAntall').textContent = plan.liste.length + '/' + MAKS;
+  document.querySelectorAll('[data-leggtil]').forEach(b => {
+    const lagt = iPlan(b.dataset.leggtil);
+    b.classList.toggle('lagt', lagt);
+    b.textContent = lagt ? '✓ Lagt til økt' : '+ Legg til økt';
+  });
+}
+
+function veksle(id, y) {
+  if (iPlan(id)) {
+    plan.liste = plan.liste.filter(x => x !== id);
+    visMelding('Fjernet fra økta', y);
+  } else if (plan.liste.length >= MAKS) {
+    return visMelding('Økta er full (5 av 5). Fjern en øvelse først.', y);
+  } else {
+    plan.liste.push(id);
+    visMelding(`Lagt til i «Planlegging av økt» (${plan.liste.length}/${MAKS})`, y);
+  }
+  oppdaterPlan();
+  plan.liste.forEach(lagBilde);
+  if (state.fane === 'plan') tegn();
+}
+
+// Utskrift / PDF – med tegningene
+function skrivUt() {
+  const ov = plan.liste.map(id => OV.find(o => o.id === id)).filter(Boolean);
+  const total = ov.reduce((s, o) => s + o.tid, 0);
+  const aldre = o => o.a.map(a => ALDER.find(x => x.id === a).navn).join(', ');
+  $('utskrift').innerHTML = `
+    <h1>${esc(plan.tittel.trim() || 'Treningsøkt')}</h1>
+    <p class="u-sub">Andebu IL Fotball · ${ov.length} øvelser · ${total} min</p>
+    <p class="u-sub" style="font-size:11px">${esc(FORKLARING)}</p>
+    ${ov.map((o, i) => `
+      <section class="u-ov">
+        <h2>${i + 1}. ${esc(o.n)} <span>(${o.tid} min)</span></h2>
+        <p class="u-sub">Tema: ${esc(o.t)} · ${esc(aldre(o))} · ${esc(o.sp)}</p>
+        <div class="u-rad">
+          <div class="u-bilde">${svg(o.d, true)}</div>
+          <div class="u-tekst">
+            <p><b>Organisering:</b> ${esc(o.org)}</p>
+            <p><b>Utstyr:</b> ${esc(o.ut)}</p>
+            <p><b>Slik gjør du:</b></p><ol>${o.g.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+          </div>
+        </div>
+        <p><b>Trener ser etter:</b> ${o.c.map(esc).join(' · ')}</p>
+        <p><b>Variasjon:</b> ${esc(o.v)}</p>
+      </section>`).join('')}`;
+  print();
+}
+
+function leggOktIPlan(alder, y) {
+  const k = maanedensOkt(alder, state.m, state.aar);
+  let lagt = 0;
+  for (const [, o] of k.deler) {
+    if (plan.liste.length >= MAKS) break;
+    if (!iPlan(o.id)) { plan.liste.push(o.id); lagt++; }
+  }
+  oppdaterPlan();
+  plan.liste.forEach(lagBilde);
+  visMelding(lagt ? `${lagt} øvelser lagt til (${plan.liste.length}/${MAKS})` : 'Ingen nye øvelser lagt til – økta er full eller de er der fra før.', y);
+}
+
+function visPlan() {
+  const ov = plan.liste.map(id => OV.find(o => o.id === id)).filter(Boolean);
+  const total = ov.reduce((s, o) => s + o.tid, 0);
+  const rader = ov.map((o, i) => `
+    <div class="prad">
+      <span class="pnr">${i + 1}</span>
+      <div class="pnavn" data-ov="${o.id}"><b>${esc(o.n)}</b><span>${o.tid} min · ${esc(o.t)}</span></div>
+      <div class="pknapper">
+        <button data-flytt="${i}" data-retning="-1" aria-label="Flytt opp" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button data-flytt="${i}" data-retning="1" aria-label="Flytt ned" ${i === ov.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="fjern" data-fjern="${o.id}" aria-label="Fjern">✕</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="info"><span class="ik">📝</span><div>Trykk <b>«+ Legg til økt»</b> på opptil ${MAKS} øvelser. Her kan du endre rekkefølgen og så trykke <b>«Kopier økta»</b> – da kan du lime den inn i Word, Notater eller der du vil. <b>Ingenting lagres:</b> når du lukker siden, er planen borte.</div></div>
+    <section class="plan">
+      <label for="planTittel">Overskrift (valgfritt)</label>
+      <input id="planTittel" placeholder="F.eks. Trening J9 – tirsdag" value="${esc(plan.tittel)}" maxlength="80">
+      ${ov.length ? rader : `<div class="ptom">Ingen øvelser valgt ennå.<br>Gå til <b>Fremhevet</b> eller <b>Øvelser</b> og trykk «+ Legg til økt».</div>`}
+      ${ov.length ? `
+        <div class="psum"><span>${ov.length} av ${MAKS} øvelser</span><span>Total tid: <b>${total} min</b></span></div>
+        <div class="phandling">
+          <button class="kopier" id="kopierPlan">📋 Kopier økta</button>
+          <button class="tomknapp" id="skrivUt" style="color:var(--bla);border-color:var(--bla)">🖨 Skriv ut / PDF</button>
+          <button class="tomknapp" id="tomPlan">Tøm</button>
+        </div>
+        <div id="manuellBoks"></div>` : ''}
+    </section>`;
+}
+
+// Gjør tegningene om til bilder (PNG) på forhånd, så de kan kopieres med
+const BILDER = {};
+function lagBilde(id) {
+  if (BILDER[id]) return;
+  const o = OV.find(x => x.id === id); if (!o) return;
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = 800; c.height = 512;
+      c.getContext('2d').drawImage(img, 0, 0, 800, 512);
+      BILDER[id] = c.toDataURL('image/png');
+    } catch {}
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(o.d, true).replace('<svg ', '<svg width="800" height="512" '));
+}
+const FORKLARING = 'Tegning: rød = Andebu, blå = motspiller, gul = keeper/joker, ▲ = kjegle, hel pil = pasning, prikket pil = dribling, rød stiplet pil = løp.';
+
+function lagKopi() {
+  const ov = plan.liste.map(id => OV.find(o => o.id === id)).filter(Boolean);
+  const total = ov.reduce((s, o) => s + o.tid, 0);
+  const lenke = id => location.origin + location.pathname + '?ovelse=' + id;
+  const overskrift = plan.tittel.trim() || 'Treningsøkt';
+  const aldre = o => o.a.map(a => ALDER.find(x => x.id === a).navn).join(', ');
+  // Ren tekst (Notater på mobil o.l.)
+  let t = `${overskrift}\nAndebu IL Fotball · ${ov.length} øvelser · ${total} min\n`;
+  ov.forEach((o, i) => {
+    t += `\n${i + 1}. ${o.n} (${o.tid} min)\n`;
+    t += `Tema: ${o.t} · ${aldre(o)} · ${o.sp}\n`;
+    t += `Organisering: ${o.org}\n`;
+    t += `Utstyr: ${o.ut}\n`;
+    t += `Slik gjør du:\n${o.g.map(x => '• ' + x).join('\n')}\n`;
+    t += `Trener ser etter:\n${o.c.map(x => '• ' + x).join('\n')}\n`;
+    t += `Variasjon: ${o.v}\n`;
+    t += `Se tegning: ${lenke(o.id)}\n`;
+  });
+  // Formatert tekst (Word o.l.)
+  let h = `<h2 style="color:#c8102e;margin:0 0 4px">${esc(overskrift)}</h2><p style="margin:0 0 4px;color:#64748b">Andebu IL Fotball · ${ov.length} øvelser · ${total} min</p><p style="margin:0 0 12px;color:#64748b;font-size:12px">${esc(FORKLARING)}</p>`;
+  ov.forEach((o, i) => {
+    h += `<h3 style="color:#0b3d91;margin:16px 0 4px">${i + 1}. ${esc(o.n)} (${o.tid} min)</h3>
+      <p style="margin:0 0 4px"><i>Tema: ${esc(o.t)} · ${esc(aldre(o))} · ${esc(o.sp)}</i></p>
+      ${BILDER[o.id] ? `<p style="margin:6px 0"><img src="${BILDER[o.id]}" width="400" height="256" alt="Tegning: ${esc(o.n)}"></p>` : ''}
+      <p style="margin:0 0 4px"><b>Organisering:</b> ${esc(o.org)}</p>
+      <p style="margin:0 0 4px"><b>Utstyr:</b> ${esc(o.ut)}</p>
+      <p style="margin:0"><b>Slik gjør du:</b></p><ul>${o.g.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p style="margin:0"><b>Trener ser etter:</b></p><ul>${o.c.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p style="margin:0 0 4px"><b>Variasjon:</b> ${esc(o.v)}</p>
+      <p style="margin:0 0 4px"><a href="${lenke(o.id)}">Se tegning av øvelsen</a></p>`;
+  });
+  return { t, h };
+}
+
+async function kopierPlan(y) {
+  const { t, h } = lagKopi();
+  const ferdig = () => visMelding('✓ Kopiert! Lim inn i Word eller Notater.', y);
+  // 1) Klassisk kopiering – virker i de fleste nettlesere, også inne på hjemmesiden
+  try {
+    const d = document.createElement('div');
+    d.innerHTML = h;
+    d.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;white-space:normal';
+    document.body.appendChild(d);
+    const r = document.createRange(); r.selectNodeContents(d);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false;
+    const nar = e => { e.clipboardData.setData('text/plain', t); e.clipboardData.setData('text/html', h); e.preventDefault(); ok = true; };
+    document.addEventListener('copy', nar, { once: true });
+    const res = document.execCommand('copy');
+    document.removeEventListener('copy', nar);
+    sel.removeAllRanges(); d.remove();
+    if (res && ok) return ferdig();
+  } catch {}
+  // 2) Moderne kopiering
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/plain': new Blob([t], { type: 'text/plain' }),
+        'text/html': new Blob([h], { type: 'text/html' }) })]);
+      return ferdig();
+    }
+    if (navigator.clipboard) { await navigator.clipboard.writeText(t); return ferdig(); }
+  } catch {}
+  // 3) Nødløsning: vis teksten så man kan merke og kopiere selv
+  $('manuellBoks').innerHTML = `<p style="margin:14px 0 0;font-size:14px">Kopiering ble stoppet av nettleseren. Merk teksten under og kopier den selv:</p><textarea class="manuell" readonly>${esc(t)}</textarea>`;
+  const ta = document.querySelector('.manuell'); ta.focus(); ta.select();
+  sendHoyde();
+}
 
 const kortOkt = (k) => `
   <article class="okt" data-okt="${k.alder}">
@@ -558,9 +814,11 @@ function visListe() {
 
 function tegn() {
   document.querySelectorAll('#faner button').forEach(b => b.classList.toggle('aktiv', b.dataset.fane === state.fane));
-  $('filter').style.display = state.fane === 'fremhevet' ? 'none' : 'flex';
+  $('filter').style.display = state.fane === 'fremhevet' || state.fane === 'plan' ? 'none' : 'flex';
   $('fType').style.display = state.fane === 'alle' ? '' : 'none';
-  $('innhold').innerHTML = state.fane === 'fremhevet' ? visFremhevet() : visListe();
+  $('innhold').innerHTML = state.fane === 'fremhevet' ? visFremhevet() : state.fane === 'plan' ? visPlan() : visListe();
+  const tittel = $('planTittel'); if (tittel) tittel.oninput = e => { plan.tittel = e.target.value; };
+  oppdaterPlan();
   const knapp = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   knapp('mndForrige', () => { state.m = (state.m + 11) % 12; if (state.m === 11) state.aar--; tegn(); });
   knapp('mndNeste', () => { state.m = (state.m + 1) % 12; if (state.m === 0) state.aar++; tegn(); });
@@ -579,12 +837,13 @@ function aapneOvelse(id, tilbake) {
     </div>
     <div class="innhold">
       ${tilbake ? `<button class="tilbake" data-tilbake="${tilbake}">‹ Tilbake til økta</button>` : ''}
+      <div>${leggKnapp(o.id, true)}</div>
       <div class="fakta">
         <span>👥 ${esc(o.sp)}</span><span>⏱ ${o.tid} min</span>
         <span>🎯 ${o.a.map(a => ALDER.find(x => x.id === a).navn).join(', ')}</span>
         <span>${o.f.includes('off') && o.f.includes('sesong') ? 'Hele året' : o.f.includes('off') ? 'Off-season' : 'Sesong'}</span>
       </div>
-      <div class="diagram">${svg(o.d, true)}</div>
+      <div class="diagram" id="diagram" data-video="${o.id}">${svg(o.d, true)}${o.d.some(x => /^[adl] /.test(x)) ? '<button class="spill" id="spillKnapp">▶ Se video</button>' : ''}</div>
       <div class="forkl"><span><i style="background:#c8102e"></i>Andebu</span><span><i style="background:#0b3d91"></i>Motspiller</span><span><i style="background:#facc15"></i>Keeper / joker</span><span>▲ Kjegle</span><span>— Pasning</span><span>··· Dribling</span><span style="color:#c8102e">- - Løp</span></div>
       <h3>Organisering</h3><p>${esc(o.org)}</p>
       <h3>Utstyr</h3><p>${esc(o.ut)}</p>
@@ -606,6 +865,7 @@ function aapneOkt(alder) {
     </div>
     <div class="innhold">
       <div class="fakta"><span>⏱ ${k.total} min</span><span>🎯 Hovedtema: ${esc(k.tema)}</span><span>${esc(MND[state.m].tekst)}</span></div>
+      <button class="legg stor" data-leggokt="${alder}">+ Legg hele økta i «Planlegging av økt»</button>
       <p style="margin-bottom:14px;color:var(--muted)">Klikk på en del for å se hele øvelsen med tegning.</p>
       ${k.deler.map(([del, o, min]) => `
         <div class="steg" data-ov="${o.id}" data-fra="${alder}">
@@ -619,12 +879,158 @@ function aapneOkt(alder) {
   vis();
 }
 
-function vis() { $('bak').style.display = 'flex'; $('bak').scrollTop = 0; sendHoyde(); }
-function skjul() { $('bak').style.display = 'none'; }
+// ============ VIDEO (animasjon av tegningen) ============
+// Spillerne følger pilene: dribling (prikket), pasning (hel) og løp (rød stiplet).
+// Det som henger sammen (pasning til en som så dribler) spilles etter hverandre.
+// «Slik gjør du» vises som undertekst steg for steg.
+let animasjon = null;
+const NS = 'http://www.w3.org/2000/svg';
+function stoppVideo() {
+  if (!animasjon) return;
+  cancelAnimationFrame(animasjon.raf);
+  animasjon.rydd();
+  animasjon = null;
+  const k = $('spillKnapp'); if (k) k.textContent = '▶ Se video';
+}
+function startVideo() {
+  const boks = $('diagram'), s = boks && boks.querySelector('svg'); if (!s) return;
+  const o = OV.find(x => x.id === boks.dataset.video);
+  stoppVideo();
+  const obj = [...s.querySelectorAll('[data-m]')].map((el, i) => ({ el, ball: el.dataset.m === 'o', x0: +el.getAttribute('cx'), y0: +el.getAttribute('cy'), fase: i * 1.7 }));
+  const akt = [...s.querySelectorAll('[data-anim]')].map(el => {
+    const L = el.getTotalLength();
+    return { el, type: el.dataset.anim, L, p0: el.getPointAtLength(0), p1: el.getPointAtLength(L), steg: 0 };
+  });
+  if (!akt.length) return;
+
+  // 1) Rekkefølge
+  const naer = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 5;
+  const beregnSteg = () => akt.forEach((a, i) => { for (let j = 0; j < i; j++) { const b = akt[j]; if (naer(a.p0, b.p1)) a.steg = Math.max(a.steg, b.steg + 1); } });
+  beregnSteg();
+  akt.forEach((a, i) => {
+    if (a.type !== 'l' || a.steg) return;
+    if (akt.some((b, j) => j !== i && naer(a.p0, b.p0))) return;
+    const mal = akt.find(b => b.type === 'a' && naer(a.p1, b.p1));
+    if (mal) { a.steg = mal.steg; a.flyttet = true; }
+  });
+  const forbilde = akt.find(a => a.flyttet);
+  if (forbilde) akt.forEach((a, i) => {
+    if (a.type === 'l' && !a.steg && !akt.some((b, j) => j !== i && naer(a.p0, b.p0))) a.steg = forbilde.steg;
+  });
+  beregnSteg();
+  akt.sort((a, b) => a.steg - b.steg);
+
+  // 2) Hvem flytter seg, og når
+  const pos = new Map(obj.map(x => [x, { x: x.x0, y: x.y0 }]));
+  const naermest = (x, y, ball) => {
+    let best = null, d = 7;
+    obj.forEach(q => { if (q.ball !== ball) return; const p = pos.get(q), dd = Math.hypot(p.x - x, p.y - y); if (dd < d) { d = dd; best = q; } });
+    return best;
+  };
+  const VARIGHET = { d: 2600, l: 2300, a: 1300 };
+  let stegNr = -1, stegSlutt = 900, tid = 900;
+  akt.forEach(a => {
+    if (a.steg !== stegNr) { tid = stegSlutt + 350; stegNr = a.steg; }
+    a.start = tid; a.dur = VARIGHET[a.type]; stegSlutt = Math.max(stegSlutt, a.start + a.dur);
+    if (a.type === 'a') { a.ballObj = naermest(a.p0.x, a.p0.y, true); if (a.ballObj) { a.fra = { ...pos.get(a.ballObj) }; pos.set(a.ballObj, { x: a.p1.x, y: a.p1.y }); } }
+    else {
+      a.spiller = naermest(a.p0.x, a.p0.y, false);
+      if (a.spiller && a.type === 'd') { const p = pos.get(a.spiller); a.ballObj = naermest(p.x, p.y, true); }
+      if (a.spiller) { const e = a.el.getPointAtLength(Math.max(0, a.L - (a.ballObj ? 2.5 : 0))); pos.set(a.spiller, { x: e.x, y: e.y }); }
+      if (a.ballObj) pos.set(a.ballObj, { x: a.p1.x, y: a.p1.y });
+    }
+  });
+  const runde = stegSlutt + 1800;                       // én gjennomkjøring av pilene
+  const tekster = (o && o.g) || [];
+  const perTekst = 3800;
+  const runder = Math.max(2, Math.ceil(tekster.length * perTekst / runde)); // minst to runder
+  const total = runder * runde;
+
+  // 3) Ekstra grafikk: spor som tegnes, ringer ved pasning
+  const lag = document.createElementNS(NS, 'g'); s.insertBefore(lag, s.querySelector('[data-m]'));
+  akt.forEach(a => {
+    const sp = document.createElementNS(NS, 'path');
+    const p = []; for (let i = 0; i <= 40; i++) { const q = a.el.getPointAtLength(a.L * i / 40); p.push((i ? 'L' : 'M') + q.x.toFixed(2) + ' ' + q.y.toFixed(2)); }
+    sp.setAttribute('d', p.join(''));
+    sp.setAttribute('fill', 'none');
+    sp.setAttribute('stroke', a.type === 'l' ? '#c8102e' : a.type === 'a' ? '#0b3d91' : '#1e293b');
+    sp.setAttribute('stroke-width', '.95'); sp.setAttribute('stroke-linecap', 'round');
+    sp.setAttribute('stroke-dasharray', a.L + ' ' + (a.L + 1));
+    sp.setAttribute('stroke-dashoffset', a.L);
+    lag.appendChild(sp); a.spor = sp;
+    if (a.type === 'a') {
+      const ring = () => { const r = document.createElementNS(NS, 'circle'); r.setAttribute('fill', 'none'); r.setAttribute('stroke', '#facc15'); r.setAttribute('stroke-width', '.8'); r.setAttribute('r', 0); lag.appendChild(r); return r; };
+      a.ringUt = ring(); a.ringInn = ring();
+    }
+  });
+  const ringTegn = (r, p, f) => {
+    if (f <= 0 || f >= 1) { r.setAttribute('r', 0); return; }
+    r.setAttribute('cx', p.x); r.setAttribute('cy', p.y); r.setAttribute('r', (1.5 + f * 5).toFixed(2)); r.setAttribute('opacity', (1 - f).toFixed(2));
+  };
+
+  // Undertekst og fremdrift
+  const tekstEl = document.createElement('div'); tekstEl.className = 'undertekst';
+  const linje = document.createElement('div'); linje.className = 'fremdrift'; linje.innerHTML = '<i></i>';
+  boks.append(tekstEl, linje);
+  let sistTekst = -1;
+
+  const sett = (q, x, y) => { q.el.setAttribute('cx', x.toFixed(2)); q.el.setAttribute('cy', y.toFixed(2)); };
+  const mykt = f => f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+  function tegnTid(T) {
+    const t = T % runde;
+    // Alle står og «tripper» litt
+    obj.forEach(q => q.ball ? sett(q, q.x0, q.y0) : sett(q, q.x0 + Math.sin(T / 420 + q.fase) * .5, q.y0 + Math.cos(T / 530 + q.fase) * .5));
+    for (const a of akt) {
+      const f = Math.min(1, Math.max(0, (t - a.start) / a.dur)), e = mykt(f);
+      a.spor.setAttribute('stroke-dashoffset', (a.L * (1 - e)).toFixed(2));
+      a.spor.setAttribute('opacity', e <= 0.001 ? '0' : t > runde - 900 ? ((runde - t) / 900).toFixed(2) : '.85');
+      if (a.ringUt) { ringTegn(a.ringUt, a.p0, (t - a.start) / 600); ringTegn(a.ringInn, a.p1, (t - a.start - a.dur + 150) / 600); }
+      if (f <= 0) continue;
+      if (a.type === 'a' && a.ballObj) sett(a.ballObj, a.fra.x + (a.p1.x - a.fra.x) * e, a.fra.y + (a.p1.y - a.fra.y) * e);
+      if (a.spiller) {
+        const len = Math.max(0, a.L - (a.ballObj ? 2.5 : 0)) * e, p = a.el.getPointAtLength(len);
+        sett(a.spiller, p.x, p.y);
+        if (a.ballObj) { const b = a.el.getPointAtLength(Math.min(a.L, len + 2.5)); sett(a.ballObj, b.x, b.y); }
+      }
+    }
+    if (tekster.length) {
+      const i = Math.min(tekster.length - 1, Math.floor(T / (total / tekster.length)));
+      if (i !== sistTekst) {
+        sistTekst = i;
+        tekstEl.classList.remove('vis');
+        setTimeout(() => { tekstEl.innerHTML = `<b>${i + 1}/${tekster.length}</b> ${esc(tekster[i])}`; tekstEl.classList.add('vis'); }, 120);
+      }
+    }
+    linje.firstChild.style.width = (T / total * 100).toFixed(1) + '%';
+  }
+  s.classList.add('spiller');
+  const t0 = performance.now();
+  animasjon = {
+    raf: 0,
+    rydd() { obj.forEach(q => sett(q, q.x0, q.y0)); lag.remove(); tekstEl.remove(); linje.remove(); s.classList.remove('spiller'); }
+  };
+  const loop = now => { tegnTid((now - t0) % total); animasjon.raf = requestAnimationFrame(loop); };
+  animasjon.raf = requestAnimationFrame(loop);
+  $('spillKnapp').textContent = '⏹ Stopp video';
+}
+
+function vis() { stoppVideo(); $('bak').style.display = 'flex'; $('bak').scrollTop = 0; sendHoyde(); }
+function skjul() { stoppVideo(); $('bak').style.display = 'none'; }
 
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('.lukk') || t.id === 'bak') return skjul();
+  if (t.closest('#spillKnapp')) return animasjon ? stoppVideo() : startVideo();
+  const lt = t.closest('[data-leggtil]'); if (lt) return veksle(lt.dataset.leggtil, e.pageY);
+  const lo = t.closest('[data-leggokt]'); if (lo) return leggOktIPlan(lo.dataset.leggokt, e.pageY);
+  const fl = t.closest('[data-flytt]'); if (fl) {
+    const i = +fl.dataset.flytt, j = i + +fl.dataset.retning;
+    [plan.liste[i], plan.liste[j]] = [plan.liste[j], plan.liste[i]]; return tegn();
+  }
+  const fj = t.closest('[data-fjern]'); if (fj) { plan.liste = plan.liste.filter(x => x !== fj.dataset.fjern); return tegn(); }
+  if (t.closest('#kopierPlan')) return kopierPlan(e.pageY);
+  if (t.closest('#skrivUt')) return skrivUt();
+  if (t.closest('#tomPlan')) { plan.liste = []; plan.tittel = ''; return tegn(); }
   const tb = t.closest('[data-tilbake]'); if (tb) return aapneOkt(tb.dataset.tilbake);
   const fane = t.closest('#faner button'); if (fane) { state.fane = fane.dataset.fane; return tegn(); }
   const al = t.closest('#aldervalg button'); if (al) { state.alder = al.dataset.alder; return tegn(); }
