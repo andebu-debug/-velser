@@ -78,6 +78,9 @@
   footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 16px 30px}
   /* Popup */
   .bak{position:fixed;inset:0;background:rgba(8,20,45,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:24px 12px;overflow:auto}
+  /* Inne på hjemmesiden: ingen egen rulling – vinduet åpnes der man trykket */
+  body.iramme{overflow:hidden}
+  body.iramme .bak{position:absolute;inset:0 0 auto 0;min-height:100%;overflow:visible}
   .vindu{background:#fff;border-radius:18px;max-width:760px;width:100%;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.3)}
   .vindu .topp{background:var(--bla);color:#fff;padding:18px 22px;position:relative}
   .vindu .topp.rod{background:var(--rod)}
@@ -1014,11 +1017,35 @@ function startVideo() {
   $('spillKnapp').textContent = '⏹ Stopp video';
 }
 
-function vis() { stoppVideo(); $('bak').style.display = 'flex'; $('bak').scrollTop = 0; sendHoyde(); }
-function skjul() { stoppVideo(); $('bak').style.display = 'none'; }
+const iRamme = window.self !== window.top;
+// Rulling inne i rammen skrus først av når hjemmesiden har bekreftet at den tilpasser høyden.
+// Svarer ikke hjemmesiden, ruller siden som før – man blir aldri stående fast.
+let bekreftet = false;
+addEventListener('message', e => {
+  if (e.source === parent && e.data && e.data.andebuOvelserOk && !bekreftet) {
+    bekreftet = true; document.body.classList.add('iramme'); sendHoyde();
+  }
+});
+let sistKlikkY = 0;
+function vis() {
+  stoppVideo();
+  const bak = $('bak');
+  bak.style.display = 'flex'; bak.scrollTop = 0;
+  if (bekreftet) {
+    // Legg vinduet like over der man trykket, så man slipper å lete etter det
+    const apen = bak.dataset.apen === '1';
+    if (!apen) bak.style.paddingTop = Math.max(12, sistKlikkY - 160) + 'px';
+    bak.dataset.apen = '1';
+    bak.style.height = '';
+    requestAnimationFrame(() => { bak.style.height = Math.max(document.body.offsetHeight, $('vindu').offsetTop + $('vindu').offsetHeight + 30) + 'px'; sendHoyde(); });
+  }
+  sendHoyde();
+}
+function skjul() { stoppVideo(); const bak = $('bak'); bak.style.display = 'none'; bak.dataset.apen = ''; bak.style.height = ''; sendHoyde(); }
 
 document.addEventListener('click', e => {
   const t = e.target;
+  if (!t.closest('#vindu')) sistKlikkY = e.pageY;
   if (t.closest('.lukk') || t.id === 'bak') return skjul();
   if (t.closest('#spillKnapp')) return animasjon ? stoppVideo() : startVideo();
   const lt = t.closest('[data-leggtil]'); if (lt) return veksle(lt.dataset.leggtil, e.pageY);
@@ -1048,9 +1075,15 @@ $('fTema').onchange = e => { state.fTema = e.target.value; tegn(); };
 
 // Lar hjemmesiden tilpasse høyden på iframe (valgfritt)
 function sendHoyde() {
-  try { parent.postMessage({ andebuOvelserHoyde: document.documentElement.scrollHeight }, '*'); } catch {}
+  if (!iRamme) return;
+  const bak = $('bak');
+  let h = document.body.offsetHeight;
+  if (bak.style.display === 'flex') h = Math.max(h, $('vindu').offsetTop + $('vindu').offsetHeight + 30);
+  try { parent.postMessage({ andebuOvelserHoyde: Math.ceil(h) }, '*'); } catch {}
 }
 addEventListener('resize', sendHoyde);
+if (window.ResizeObserver) new ResizeObserver(() => sendHoyde()).observe(document.body);
+if (iRamme) { let n = 0; const iv = setInterval(() => { sendHoyde(); if (bekreftet || ++n > 60) clearInterval(iv); }, 500); }
 
 if (q.get('ovelse')) setTimeout(() => aapneOvelse(q.get('ovelse')), 0);
 tegn();
